@@ -819,6 +819,10 @@ class NotificationDispatcher:
         )
         display_regions = display_regions or {}
 
+        from .pause_digest import intercept
+        if intercept(report_data, rss_items, rss_new_items, standalone_data, search_items, search_new_items):
+            return True
+
         ntfy_server_url = self.config["NTFY_SERVER_URL"]
         ntfy_topics = parse_multi_account_config(self.config["NTFY_TOPIC"])
         ntfy_tokens = parse_multi_account_config(self.config.get("NTFY_TOKEN", ""))

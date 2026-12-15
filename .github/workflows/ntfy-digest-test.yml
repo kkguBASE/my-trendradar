@@ -1,0 +1,25 @@
+name: Test ntfy pause digest
+on:
+  pull_request:
+    paths:
+      - 'trendradar/notification/pause_digest.py'
+      - 'trendradar/notification/dispatcher.py'
+      - 'tests/test_ntfy_pause_digest.py'
+      - '.github/workflows/crawler.yml'
+      - '.github/workflows/ntfy-digest-test.yml'
+  push:
+    branches:
+      - feature/ntfy-pause-digest
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install requests
+      - run: python -m unittest discover -s tests -p test_ntfy_pause_digest.py -v
+      - run: python -m py_compile trendradar/notification/dispatcher.py trendradar/notification/pause_digest.py
