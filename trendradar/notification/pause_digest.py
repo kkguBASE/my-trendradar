@@ -14,7 +14,7 @@ def enabled():
 
 def load():
     if not STATE.exists():
-        return {"paused": False, "items": {}}
+        return {"paused": False, "items": {}, "seen": {}}
     return json.loads(STATE.read_text(encoding="utf-8"))
 
 def save(state):
@@ -53,19 +53,27 @@ def intercept(report, rss, rss_new, standalone, search, search_new):
     if not enabled():
         return False
     state = load()
-    if not state["paused"] and not state["items"]:
-        return False
-    state["items"].update(collect(report, rss, rss_new, standalone, search, search_new))
+    items = collect(report, rss, rss_new, standalone, search, search_new)
+    seen = state.setdefault("seen", {})
+    now = int(time.time())
+    # Track recently observed links in ordinary reports too, so pause does not
+    # re-queue the same current-ranking entries from before the pause.
+    pending = state["paused"] or bool(state["items"])
+    if pending:
+        state["items"].update({k: v for k, v in items.items() if k not in seen})
+    seen.update({k: now for k in items})
+    state["seen"] = {k: t for k, t in seen.items() if t >= now - 30 * 86400 or k in state["items"]}
     save(state)
-    print("ntfy digest queued:", len(state["items"]))
-    return True
+    if pending:
+        print("ntfy digest queued:", len(state["items"]))
+    return pending
 
 def batches(entries, limit=3800):
     grouped = defaultdict(list)
     for key, item in entries.items():
         grouped[item["source"]].append((key, item))
     for source, items in grouped.items():
-        header = "**" + source[:120] + " · 暂停期间资讯汇总**\n\n"
+        header = "**" + " ".join(source.split())[:120] + " · 暂停期间资讯汇总**\n\n"
         body, keys = header, []
         for key, item in items:
             url = item["url"]
@@ -116,7 +124,23 @@ def flush():
 
 if __name__ == "__main__":
     import sys
-    if sys.argv[1] == "flush":
+    action = sys.argv[1]
+    if action == "flush":
         flush()
+    elif action in ("pause", "resume", "status"):
+        control(action)
+    elif action in ("seal", "unseal"):
+        # Public repository artifacts must never contain plaintext queue data.
+        import base64
+        from cryptography.fernet import Fernet
+        secret = os.environ.get("NTFY_DIGEST_KEY") or os.environ.get("NTFY_TOKEN")
+        if not secret:
+            raise RuntimeError("Set NTFY_DIGEST_KEY or an existing NTFY_TOKEN")
+        cipher = Fernet(base64.urlsafe_b64encode(hashlib.sha256(("trendradar-pause-v1:" + secret).encode()).digest()))
+        artifact = Path(sys.argv[2])
+        if action == "seal":
+            artifact.write_bytes(cipher.encrypt(json.dumps(load(), ensure_ascii=False).encode()))
+        else:
+            save(json.loads(cipher.decrypt(artifact.read_bytes())))
     else:
-        control(sys.argv[1])
+        raise ValueError("Unknown action")
