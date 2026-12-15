@@ -34,7 +34,11 @@ def collect(report, rss, rss_new, standalone, search, search_new):
     def add(item, fallback):
         source = str(item.get("source_name") or fallback)
         url = str(item.get("mobile_url") or item.get("mobileUrl") or item.get("url") or "")
-        if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            return
+        if parsed.scheme not in ("http", "https") or not parsed.netloc or any(c.isspace() or c in "<>" for c in url):
             return
         title = " ".join(str(item.get("title") or url).split())
         key = hashlib.sha256((source + "\0" + url).encode()).hexdigest()
@@ -73,25 +77,26 @@ def batches(entries, limit=3800):
     for key, item in entries.items():
         grouped[item["source"]].append((key, item))
     for source, items in grouped.items():
-        header = "**" + " ".join(source.split())[:120] + " · 暂停期间资讯汇总**\n\n"
+        label = " ".join(source.split())[:120]
+        header = "**" + label.replace("*", "") + " · 暂停期间资讯汇总**\n\n"
         body, keys = header, []
         for key, item in items:
             url = item["url"]
             title = item["title"].replace("[", "（").replace("]", "）")
-            line = "- " + title + "\n" + url + "\n"
+            line = "- " + title + "\n<" + url + ">\n"
             while len((header + line).encode()) > limit and title:
                 title = title[:max(0, len(title)-max(1,len(title)//4))]
-                line = "- " + title + "\n" + url + "\n"
+                line = "- " + title + "\n<" + url + ">\n"
             if len((header + line).encode()) > limit:
                 print("Skipped oversized URL; retained in queue")
                 continue
             if keys and len((body + line).encode()) > limit:
-                yield body, keys
+                yield label, body, keys
                 body, keys = header, []
             body += line
             keys.append(key)
         if keys:
-            yield body, keys
+            yield label, body, keys
 
 def flush():
     if not enabled():
@@ -105,12 +110,12 @@ def flush():
     tokens = [x.strip() for x in os.environ.get("NTFY_TOKEN", "").split(";")]
     if len(topics) != 1 or len(tokens) != 1:
         raise RuntimeError("Digest requires one ntfy topic and at most one token")
-    headers = {"Title": "News digest", "Markdown": "yes", "Content-Type": "text/plain; charset=utf-8"}
+    headers = {"Content-Type": "application/json"}
     if tokens[0]:
         headers["Authorization"] = "Bearer " + tokens[0]
-    for body, keys in batches(state["items"]):
+    for label, body, keys in batches(state["items"]):
         try:
-            response = requests.post(server + "/" + topics[0], data=body.encode(), headers=headers, timeout=30)
+            response = requests.post(server + "/", json={"topic": topics[0], "title": label + " · 资讯汇总", "message": body, "markdown": True}, headers=headers, timeout=30)
         except requests.RequestException:
             print("ntfy digest network failure; remaining entries retained")
             break
@@ -120,7 +125,9 @@ def flush():
         for key in keys:
             state["items"].pop(key, None)
         save(state)
-        time.sleep(3)
+        time.sleep(5)
+    if state["items"]:
+        raise RuntimeError("Some digest entries remain queued; next run can retry")
 
 if __name__ == "__main__":
     import sys
@@ -130,7 +137,7 @@ if __name__ == "__main__":
     elif action in ("pause", "resume", "status"):
         control(action)
     elif action in ("seal", "unseal"):
-        # Public repository artifacts must never contain plaintext queue data.
+        # The public state branch must never contain plaintext queue data.
         import base64
         from cryptography.fernet import Fernet
         secret = os.environ.get("NTFY_DIGEST_KEY") or os.environ.get("NTFY_TOKEN")
