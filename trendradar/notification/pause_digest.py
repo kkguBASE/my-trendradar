@@ -1,0 +1,122 @@
+"""Opt-in ntfy pause queue. Plaintext state lives only on the runner."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import time
+from collections import defaultdict
+from urllib.parse import urlsplit
+
+STATE = Path(os.environ.get("NTFY_DIGEST_STATE", ".ntfy-digest-state.json"))
+
+def enabled():
+    return os.environ.get("NTFY_DIGEST_ENABLED") == "1"
+
+def load():
+    if not STATE.exists():
+        return {"paused": False, "items": {}}
+    return json.loads(STATE.read_text(encoding="utf-8"))
+
+def save(state):
+    temp = STATE.with_suffix(".tmp")
+    temp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    temp.replace(STATE)
+
+def control(action):
+    state = load()
+    if action in ("pause", "resume"):
+        state["paused"] = action == "pause"
+    save(state)
+    print("ntfy digest paused:", state["paused"], "queued:", len(state["items"]))
+
+def collect(report, rss, rss_new, standalone, search, search_new):
+    items = {}
+    def add(item, fallback):
+        source = str(item.get("source_name") or fallback)
+        url = str(item.get("mobile_url") or item.get("mobileUrl") or item.get("url") or "")
+        if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
+            return
+        title = " ".join(str(item.get("title") or url).split())
+        key = hashlib.sha256((source + "\0" + url).encode()).hexdigest()
+        items[key] = {"source": source, "title": title, "url": url}
+    for group in (report.get("stats", []), report.get("new_titles", []), rss or [], rss_new or [], search or [], search_new or []):
+        for stat in group:
+            for item in stat.get("titles", []):
+                add(item, stat.get("source_name") or stat.get("word") or "其他")
+    for group in ("platforms", "rss_feeds"):
+        for feed in (standalone or {}).get(group, []):
+            for item in feed.get("items", []):
+                add(item, feed.get("name") or feed.get("id") or "其他")
+    return items
+
+def intercept(report, rss, rss_new, standalone, search, search_new):
+    if not enabled():
+        return False
+    state = load()
+    if not state["paused"] and not state["items"]:
+        return False
+    state["items"].update(collect(report, rss, rss_new, standalone, search, search_new))
+    save(state)
+    print("ntfy digest queued:", len(state["items"]))
+    return True
+
+def batches(entries, limit=3800):
+    grouped = defaultdict(list)
+    for key, item in entries.items():
+        grouped[item["source"]].append((key, item))
+    for source, items in grouped.items():
+        header = "**" + source[:120] + " · 暂停期间资讯汇总**\n\n"
+        body, keys = header, []
+        for key, item in items:
+            url = item["url"]
+            title = item["title"].replace("[", "（").replace("]", "）")
+            line = "- " + title + "\n" + url + "\n"
+            while len((header + line).encode()) > limit and title:
+                title = title[:max(0, len(title)-max(1,len(title)//4))]
+                line = "- " + title + "\n" + url + "\n"
+            if len((header + line).encode()) > limit:
+                print("Skipped oversized URL; retained in queue")
+                continue
+            if keys and len((body + line).encode()) > limit:
+                yield body, keys
+                body, keys = header, []
+            body += line
+            keys.append(key)
+        if keys:
+            yield body, keys
+
+def flush():
+    if not enabled():
+        return
+    state = load()
+    if state["paused"] or not state["items"]:
+        return
+    import requests
+    server = (os.environ.get("NTFY_SERVER_URL") or "https://ntfy.sh").rstrip("/")
+    topics = [x.strip() for x in os.environ.get("NTFY_TOPIC", "").split(";") if x.strip()]
+    tokens = [x.strip() for x in os.environ.get("NTFY_TOKEN", "").split(";")]
+    if len(topics) != 1 or len(tokens) != 1:
+        raise RuntimeError("Digest requires one ntfy topic and at most one token")
+    headers = {"Title": "News digest", "Markdown": "yes", "Content-Type": "text/plain; charset=utf-8"}
+    if tokens[0]:
+        headers["Authorization"] = "Bearer " + tokens[0]
+    for body, keys in batches(state["items"]):
+        try:
+            response = requests.post(server + "/" + topics[0], data=body.encode(), headers=headers, timeout=30)
+        except requests.RequestException:
+            print("ntfy digest network failure; remaining entries retained")
+            break
+        if response.status_code != 200:
+            print("ntfy digest HTTP", response.status_code, "; remaining entries retained")
+            break
+        for key in keys:
+            state["items"].pop(key, None)
+        save(state)
+        time.sleep(3)
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1] == "flush":
+        flush()
+    else:
+        control(sys.argv[1])
