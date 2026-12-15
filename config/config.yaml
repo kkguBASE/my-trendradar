@@ -188,6 +188,14 @@ rss:
       name: tibo
       url: https://fxtwitter.com/thsottiaux/feed.xml
       enabled: true
+    - id: opencode
+      name: OpenCode
+      url: https://github.com/anomalyco/opencode/releases.atom
+      enabled: true
+    - id: qoder
+      name: Qoder
+      url: https://github.com/QoderAI/changelog-zh_CN/releases.atom
+      enabled: true
     # 自定义源示例
     # - id: "custom-feed"
     #   name: "自定义源"
