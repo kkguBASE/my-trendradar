@@ -171,3 +171,37 @@ creator-matt-shumer:
   - https://somethingbig.ai/feed.xml?format=rss
   - https://www.somethingbig.ai/feed.xml
   - https://teapawt.org/mattshumer_/rss
+
+# 国内知识媒体：2026-12-17 云端验证非空；去除同一入口仅查询参数不同的重复地址。
+
+cn-zhiwei:
+  - https://www.youtube.com/feeds/videos.xml?channel_id=UChB7toFAFQx_t5CkiBr1zEA
+
+cn-latepost:
+  - https://rsshub.bestblogs.dev/latepost
+
+cn-geekpark:
+  - https://wechat2rss.xlab.app/feed/1a5aec98e71c707c8ca092bc2c255b9d4bac477d.xml
+
+cn-lifeweek:
+  - https://plink.anyfeeder.com/weixin/lifeweek
+
+cn-renwu:
+  - https://plink.anyfeeder.com/weixin/renwumag1980
+  - https://decemberpei.cyou/rssbox/wechat-renwu.xml
+
+cn-planet:
+  - https://decemberpei.cyou/rssbox/wechat-xingqiuyanjiusuo.xml
+
+cn-earth:
+  - https://plink.anyfeeder.com/weixin/diqiuzhishiju
+
+cn-scientific:
+  - https://decemberpei.cyou/rssbox/wechat-huanqiukexue.xml
+
+cn-guokr:
+  - https://plink.anyfeeder.com/weixin/Guokr42
+  - https://rsshub.bestblogs.dev/guokr/scientific
+
+cn-intellectual:
+  - https://plink.anyfeeder.com/weixin/The-Intellectual
