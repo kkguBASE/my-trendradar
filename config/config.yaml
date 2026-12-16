@@ -214,6 +214,67 @@ rss:
       name: 新智元
       url: https://wechat2rss.xlab.app/feed/ede30346413ea70dbef5d485ea5cbb95cca446e7.xml
       enabled: true
+    # 技术作者知识订阅（国外信息员；保留现有3天增量规则）
+    - id: creator-simon-willison
+      name: "Simon Willison"
+      url: https://simonwillison.net/atom/everything/
+      enabled: true
+    - id: creator-louis-bouchard
+      name: "Louis-François Bouchard"
+      url: https://www.louisbouchard.ai/rss/
+      enabled: true
+    - id: creator-paul-iusztin
+      name: "Paul Iusztin"
+      url: https://www.decodingai.com/feed
+      enabled: true
+    - id: creator-elvis-saravia
+      name: "Elvis Saravia"
+      url: https://nlp.elvissaravia.com/feed
+      enabled: true
+    - id: creator-nathan-lambert
+      name: "Nathan Lambert"
+      url: https://www.interconnects.ai/feed
+      enabled: true
+    - id: creator-sebastian-raschka
+      name: "Sebastian Raschka"
+      url: https://magazine.sebastianraschka.com/feed
+      enabled: true
+    - id: creator-swyx
+      name: "Shawn Wang (swyx)"
+      url: https://www.latent.space/feed
+      enabled: true
+    - id: creator-jack-clark
+      name: "Jack Clark"
+      url: https://importai.net/feed
+      enabled: true
+    - id: creator-andrew-ng
+      name: "Andrew Ng (The Batch)"
+      url: https://rsshub.bestblogs.dev/deeplearning/the-batch
+      enabled: true
+    - id: creator-alex-xu
+      name: "Alex Xu (ByteByteGo)"
+      url: https://blog.bytebytego.com/feed
+      enabled: true
+    - id: creator-armin-ronacher
+      name: "Armin Ronacher"
+      url: https://lucumr.pocoo.org/feed.atom
+      enabled: true
+    - id: creator-sean-goedecke
+      name: "Sean Goedecke"
+      url: https://www.seangoedecke.com/rss.xml
+      enabled: true
+    - id: creator-gergely-orosz
+      name: "Gergely Orosz"
+      url: https://newsletter.pragmaticengineer.com/feed
+      enabled: true
+    - id: creator-ethan-mollick
+      name: "Ethan Mollick"
+      url: https://www.oneusefulthing.org/feed
+      enabled: true
+    - id: creator-matt-shumer
+      name: "Matt Shumer"
+      url: https://somethingbig.ai/feed.xml
+      enabled: true
     # 自定义源示例
     # - id: "custom-feed"
     #   name: "自定义源"
@@ -397,6 +458,21 @@ display:
       - jiqizhixin
       - qbitai
       - xinzhiyuan
+      - creator-simon-willison
+      - creator-louis-bouchard
+      - creator-paul-iusztin
+      - creator-elvis-saravia
+      - creator-nathan-lambert
+      - creator-sebastian-raschka
+      - creator-swyx
+      - creator-jack-clark
+      - creator-andrew-ng
+      - creator-alex-xu
+      - creator-armin-ronacher
+      - creator-sean-goedecke
+      - creator-gergely-orosz
+      - creator-ethan-mollick
+      - creator-matt-shumer
     max_items: 0 # 不截断上述 RSS 的新鲜条目
 
 # ===============================================================
