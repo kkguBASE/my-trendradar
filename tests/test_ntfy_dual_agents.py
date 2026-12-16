@@ -80,7 +80,7 @@ class DualAgentsTest(unittest.TestCase):
             self.assertTrue(all(c.kwargs["json"]["topic"] == "domestic-test" for c in post.call_args_list))
             self.assertEqual(dual.load()["channels"]["domestic"]["items"], {})
 
-    def test_foreign_pause_and_utf8(self):
+    def test_foreign_grouped_utf8(self):
         dual.control("pause", "foreign")
         self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", i+10, "中文标题"*80) for i in range(30)])
         self.assertEqual(self.sender.call_args.kwargs["topic"], "domestic-test")
@@ -110,23 +110,33 @@ class DualAgentsTest(unittest.TestCase):
             self.assertEqual(len(dual.load()["channels"]["foreign"]["items"]), 1)
             self.assertEqual(len(dual.load()["channels"]["domestic"]["items"]), 1)
 
-    def test_foreign_fail_closed_without_encryption_key(self):
-        with patch.dict(os.environ, {"NTFY_DIGEST_ENABLED": "0"}):
-            self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", 2)])
+    def test_foreign_grouped_without_encryption_key(self):
+        with patch.dict(os.environ, {"NTFY_DIGEST_ENABLED": "0"}), patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
+            self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", 2), item("OpenAI", 3), item("Qwen", 4)])
             self.assertEqual(self.sender.call_count, 1)
             self.assertEqual(self.sender.call_args.kwargs["topic"], "domestic-test")
-            with self.assertRaises(RuntimeError):
-                dual.control("pause", "foreign")
+            self.assertEqual(post.call_count, 2)
+            self.assertTrue(all(c.kwargs["json"]["topic"] == "foreign-test" for c in post.call_args_list))
+            self.assertIn("https://example.test/2", post.call_args_list[0].kwargs["json"]["message"])
+            self.assertIn("https://example.test/3", post.call_args_list[0].kwargs["json"]["message"])
+            post.reset_mock()
+            self.dispatch()
+            post.assert_not_called()
 
-    def test_fresh_state_starts_paused(self):
+    def test_direct_failure_is_reported(self):
+        with patch.dict(os.environ, {"NTFY_DIGEST_ENABLED": "0"}), patch.object(dual.requests, "post", return_value=Mock(status_code=429)):
+            self.assertFalse(self.dispatch(rss=[item("OpenAI", 1)]))
+
+    def test_fresh_state_and_pause_command_never_block_foreign(self):
         dual.legacy.STATE.unlink()
         dual.initialize()
-        self.assertTrue(dual.load()["channels"]["foreign"]["paused"])
+        dual.control("pause", "foreign")
+        self.assertFalse(dual.load()["channels"]["foreign"]["paused"])
         self.dispatch(rss=[item("OpenAI", 1)])
-        with patch.object(dual.requests, "post") as post:
+        with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
             dual.flush()
-            post.assert_not_called()
-        self.assertEqual(len(dual.load()["channels"]["foreign"]["items"]), 1)
+            post.assert_called_once()
+        self.assertEqual(len(dual.load()["channels"]["foreign"]["items"]), 0)
 
     def test_foreign_only_new_grouped_and_no_empty_send(self):
         with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
@@ -157,7 +167,8 @@ class DualAgentsTest(unittest.TestCase):
         channels = dual.load()["channels"]
         self.assertEqual(len(channels["foreign"]["items"]), 1)
         self.assertEqual(len(channels["domestic"]["items"]), 1)
-        self.assertTrue(all(c["paused"] for c in channels.values()))
+        self.assertFalse(channels["foreign"]["paused"])
+        self.assertTrue(channels["domestic"]["paused"])
 
 if __name__ == "__main__":
     unittest.main()
