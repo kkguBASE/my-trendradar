@@ -103,97 +103,71 @@ ruanyifeng:
   - https://feeds.feedburner.com/ruanyifeng
   - https://ruanyifeng.com/blog/atom.xml
 
-# Candidate author feeds: probe on branch only; prune before release.
+# 技术作者备用源：2026-12-17 GitHub Actions 实测非空；同站不同地址不保证独立容灾。
 
 creator-simon-willison:
-  - https://simonwillison.net/atom/everything/
   - https://simonwillison.net/atom/entries/
   - https://simonwillison.net/atom/links/
   - https://bsky.app/profile/simonwillison.net/rss
 
 creator-louis-bouchard:
-  - https://www.louisbouchard.ai/rss/
   - https://whats-ai.medium.com/feed
   - https://medium.com/feed/@whats-ai
-  - https://www.youtube.com/feeds/videos.xml?channel_id=UCUzGQrN-lyyc0BWTYoJM_Sg
 
 creator-paul-iusztin:
-  - https://www.decodingai.com/feed
   - https://www.decodingai.com/feed?format=rss
   - https://pauliusztin.medium.com/feed
   - https://medium.com/feed/@pauliusztin
-  - https://www.pauliusztin.ai/rss.xml
-  - https://rsshub.bestblogs.dev/substack/subscribe/decodingml
 
 creator-elvis-saravia:
-  - https://nlp.elvissaravia.com/feed
   - https://nlp.elvissaravia.com/feed?format=rss
-  - https://www.youtube.com/feeds/videos.xml?channel_id=UCyna_OxOWL7IEuOwb7WhmxQ
-  - https://medium.com/feed/@ibelmopan
   - https://rsshub.bestblogs.dev/substack/subscribe/elvissaravia
   - https://teapawt.org/omarsar0/rss
 
 creator-nathan-lambert:
-  - https://www.interconnects.ai/feed
   - https://bsky.app/profile/natolambert.bsky.social/rss
   - https://www.interconnects.ai/feed?format=rss
-  - https://natolambert.com/feed.xml
-  - https://natolambert.com/rss.xml
 
 creator-sebastian-raschka:
-  - https://magazine.sebastianraschka.com/feed
   - https://sebastianraschka.com/rss_feed.xml
   - https://bsky.app/profile/rasbt.bsky.social/rss
 
 creator-swyx:
-  - https://www.latent.space/feed
   - https://swyx.io/rss.xml
   - https://www.swyx.io/rss.xml
 
 creator-jack-clark:
   - https://jack-clark.net/feed/
-  - https://importai.net/feed
   - https://jack-clark.net/?feed=rss2
   - https://jack-clark.net/feed/atom/
 
 creator-andrew-ng:
-  - https://rsshub.bestblogs.dev/deeplearning/the-batch
   - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_the_batch.xml
-  - https://www.andrewng.org/writing?format=rss
-  - https://www.deeplearning.ai/the-batch/rss/
 
 creator-alex-xu:
-  - https://blog.bytebytego.com/feed
   - https://blog.bytebytego.com/feed?format=rss
   - https://bsky.app/profile/bytebytego.bsky.social/rss
   - https://www.youtube.com/feeds/videos.xml?channel_id=UCZgt6AzoyjslHTC9dz0UoTw
 
 creator-armin-ronacher:
-  - https://lucumr.pocoo.org/feed.atom
   - https://lucumr.pocoo.org/feed.xml
   - https://bsky.app/profile/mitsuhiko.bsky.social/rss
 
 creator-sean-goedecke:
-  - https://www.seangoedecke.com/rss.xml
   - https://seangoedecke.com/rss.xml
   - https://www.seangoedecke.com/feed.xml
   - https://www.seangoedecke.com/atom.xml
 
 creator-gergely-orosz:
-  - https://newsletter.pragmaticengineer.com/feed
   - https://blog.pragmaticengineer.com/rss/
   - https://bsky.app/profile/gergely.pragmaticengineer.com/rss
 
 creator-ethan-mollick:
-  - https://www.oneusefulthing.org/feed
   - https://bsky.app/profile/emollick.bsky.social/rss
   - https://www.oneusefulthing.org/feed?format=rss
-  - https://oneusefulthing.org/feed
 
 creator-matt-shumer:
-  - https://somethingbig.ai/feed.xml
   - https://somethingbig.ai/rss.xml
   - https://somethingbig.ai/feed.xml?format=rss
   - https://www.somethingbig.ai/feed.xml
-  - https://shumer.dev/rss.xml
   - https://teapawt.org/mattshumer_/rss
