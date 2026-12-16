@@ -165,11 +165,14 @@ def dispatch(*, send, server_url, foreign_topic, foreign_token, report, rss,
             print("foreign queued:", len(channel["items"]), "paused:", channel["paused"])
             results.append(True)
             continue
-        pending = persistent and (channel["paused"] or bool(channel["items"]) or not topic)
-        if pending:
+        # Domestic uses the same persistent incremental queue as foreign.
+        # Never send the full current ranking directly when persistence is on:
+        # it includes already seen entries, and partial delivery can repeat them.
+        if persistent:
+            known = sum(k in channel["seen"] for k in items)
             remember(channel, items, True)
             legacy.save(state)
-            print(agent, "queued:", len(channel["items"]))
+            print(f"[NTFY-AUDIT] domestic eligible={len(items)} seen={known} new={len(items)-known} pending={len(channel['items'])} paused={channel['paused']}")
             results.append(True)
             continue
         if not topic:
@@ -181,9 +184,6 @@ def dispatch(*, send, server_url, foreign_topic, foreign_token, report, rss,
                   report_data=hot, rss_items=r, rss_new_items=rn,
                   standalone_data=separate, search_items=s, search_new_items=sn,
                   ai_analysis=None, account_label=agent, **sender_kwargs)
-        if persistent:
-            remember(channel, items, not ok)
-            legacy.save(state)
         results.append(ok)
     return any(results)
 
@@ -214,8 +214,7 @@ def flush():
         if token:
             headers["Authorization"] = "Bearer " + token
         for label, body, keys in legacy.batches(channel["items"]):
-            if agent == "foreign":
-                body = body.replace(" · 暂停期间资讯汇总**", " · 新增资讯汇总**", 1)
+            body = body.replace(" · 暂停期间资讯汇总**", " · 新增资讯汇总**", 1)
             try:
                 response = requests.post(server + "/", json={"topic": topic,
                     "title": label + " · 资讯汇总", "message": body, "markdown": True},
