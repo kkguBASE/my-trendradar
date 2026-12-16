@@ -46,6 +46,8 @@ on:
       - '.github/workflows/crawler.yml'
       - 'config/rss_fallbacks.yaml'
       - 'trendradar/crawler/rss/fetcher.py'
+      - 'trendradar/notification/dual_ntfy.py'
+      - 'config/config.yaml'
 
   workflow_dispatch:
     inputs:
@@ -59,7 +61,7 @@ on:
           - pause
           - resume
       digest_target:
-        description: "Which information agent to pause/resume"
+        description: "Backend pause applies to domestic only; foreign always sends digests"
         required: true
         default: both
         type: choice
