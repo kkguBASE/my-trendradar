@@ -30,18 +30,19 @@ jobs:
           from trendradar.crawler.rss.parser import RSSParser
           feeds = yaml.safe_load(open("config/rss_fallbacks.yaml"))
           def probe(entry):
-              name, urls = entry
-              for url in urls:
-                  try:
-                      r = requests.get(url, timeout=15, headers={"User-Agent": "TrendRadar/2.0 RSS Reader"})
-                      r.raise_for_status()
-                      n = len(RSSParser().parse(r.text, url))
-                      if n:
-                          return f"{name}: OK ({n} items) {url}"
-                  except Exception as exc:
-                      print(f"{name}: candidate failed ({type(exc).__name__})")
-              return f"{name}: UNVERIFIED"
-          with ThreadPoolExecutor(max_workers=5) as pool:
-              for result in pool.map(probe, feeds.items()):
-                  print(result)
+              name, index, url = entry
+              try:
+                  r = requests.get(url, timeout=10, headers={"User-Agent": "TrendRadar/2.0 RSS Reader"})
+                  r.raise_for_status()
+                  entries = RSSParser().parse(r.text, url)
+                  if entries:
+                      return f"FEED-PROBE {name} {index} OK {len(entries)} {url}"
+                  return f"FEED-PROBE {name} {index} EMPTY {url}"
+              except Exception as exc:
+                  code = getattr(getattr(exc, "response", None), "status_code", "")
+                  return f"FEED-PROBE {name} {index} FAIL {type(exc).__name__} {code} {url}"
+          jobs = [(name, index, url) for name, urls in feeds.items() for index, url in enumerate(urls, 1)]
+          with ThreadPoolExecutor(max_workers=6) as pool:
+              for result in pool.map(probe, jobs):
+                  print(result, flush=True)
           PY
