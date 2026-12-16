@@ -48,18 +48,18 @@ class DualAgentsTest(unittest.TestCase):
         self.dispatch(hot=[item("微博", 1)], rss=[item("阮一峰的网络日志", 2)] +
             [item(name, 10+i) for i,name in enumerate(foreign)],
             search=[item("Search", 30)])
-        d = self.sender.call_args.kwargs
-        self.assertEqual(d["topic"], "domestic-test")
-        queued = dual.load()["channels"]["foreign"]["items"]
+        self.sender.assert_not_called()
+        channels = dual.load()["channels"]
+        queued = channels["foreign"]["items"]
         self.assertEqual({x["source"] for x in queued.values()}, set(foreign + ["Search"]))
         self.assertEqual(len(queued), 9)
-        self.assertEqual(d["rss_items"][0]["titles"][0]["source_name"], "阮一峰的网络日志")
-        self.assertEqual(d["report_data"]["stats"][0]["titles"][0]["source_name"], "微博")
-        self.assertEqual(d["search_items"], [])
-        self.assertIsNone(d["ai_analysis"])
+        self.assertEqual({x["source"] for x in channels["domestic"]["items"].values()},
+                         {"微博", "阮一峰的网络日志"})
 
     def test_independent_pause_resume(self):
         self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", 2)])
+        with patch.object(dual.requests, "post", return_value=Mock(status_code=200)), patch.object(dual.time, "sleep"):
+            dual.flush()
         self.sender.reset_mock()
         dual.control("pause", "domestic")
         self.dispatch(hot=[item("微博", 1), item("微博", 3), item("百度", 4)],
@@ -83,12 +83,12 @@ class DualAgentsTest(unittest.TestCase):
     def test_foreign_grouped_utf8(self):
         dual.control("pause", "foreign")
         self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", i+10, "中文标题"*80) for i in range(30)])
-        self.assertEqual(self.sender.call_args.kwargs["topic"], "domestic-test")
+        self.sender.assert_not_called()
         dual.control("resume", "foreign")
         with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
             dual.flush()
             self.assertGreater(post.call_count, 1)
-            bodies = [c.kwargs["json"]["message"] for c in post.call_args_list]
+            bodies = [c.kwargs["json"]["message"] for c in post.call_args_list if c.kwargs["json"]["topic"] == "foreign-test"]
             self.assertTrue(all(len(b.encode("utf-8")) <= 3800 for b in bodies))
             self.assertEqual(sum(b.count("https://example.test/") for b in bodies), 30)
 
@@ -153,6 +153,45 @@ class DualAgentsTest(unittest.TestCase):
             body = post.call_args.kwargs["json"]["message"]
             self.assertIn("https://example.test/4", body)
             self.assertNotIn("https://example.test/1", body)
+
+    def test_domestic_repeated_rankings_only_send_new_links(self):
+        first, second, third = item("微博", 1), item("微博", 2), item("微博", 3)
+        with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
+            self.dispatch(hot=[first, second], standalone={"platforms": [{"name": "微博", "items": [first, second]}]})
+            dual.flush()
+            self.assertEqual(post.call_count, 1)
+            self.assertEqual(post.call_args.kwargs["json"]["topic"], "domestic-test")
+            post.reset_mock()
+            dual.initialize()
+            self.dispatch(hot=[second, first])
+            dual.flush()
+            post.assert_not_called()
+            self.dispatch(hot=[first, second, third])
+            dual.flush()
+            post.assert_called_once()
+            message = post.call_args.kwargs["json"]["message"]
+            self.assertIn("https://example.test/3", message)
+            self.assertNotIn("https://example.test/1", message)
+            self.assertNotIn("https://example.test/2", message)
+            self.sender.assert_not_called()
+
+    def test_domestic_preserves_existing_seen_and_retries_only_failed_group(self):
+        old = item("微博", 1)
+        state = dual.load()
+        known = dual.legacy.collect({"stats": group(old)}, [], [], {}, [], [])
+        state["channels"]["domestic"]["seen"].update({k: int(dual.time.time()) for k in known})
+        dual.legacy.save(state)
+        self.dispatch(hot=[old, item("微博", 2), item("知乎", 3)])
+        with patch.object(dual.requests, "post", side_effect=[Mock(status_code=200), Mock(status_code=503)]), patch.object(dual.time, "sleep"):
+            with self.assertRaises(RuntimeError):
+                dual.flush()
+        self.dispatch(hot=[old, item("微博", 2), item("知乎", 3)])
+        with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
+            dual.flush()
+            post.assert_called_once()
+            self.assertIn("https://example.test/3", post.call_args.kwargs["json"]["message"])
+            self.assertNotIn("https://example.test/1", post.call_args.kwargs["json"]["message"])
+            self.assertNotIn("https://example.test/2", post.call_args.kwargs["json"]["message"])
 
     def test_standalone_unfiltered_news_and_duplicate_url(self):
         one = item("机器之心", 1)
