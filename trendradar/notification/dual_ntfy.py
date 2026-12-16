@@ -47,6 +47,7 @@ def split(report, rss, rss_new, standalone, search, search_new, agent, config):
 def load():
     state = legacy.load()
     if "channels" in state:
+        state["channels"]["foreign"]["paused"] = False
         return state
     # Preserve old pending links and seen hashes on upgrade.
     config = rules()
@@ -61,9 +62,8 @@ def load():
         source = item.get("source", "")
         a = "domestic" if source in old_domestic else route("rss", source, config)
         channels[a]["items"][key] = item
-    # The user has requested a real pause. Fresh installations start foreign paused.
-    if not state.get("items") and not state.get("seen") and not state.get("paused"):
-        channels["foreign"]["paused"] = True
+    # Foreign notifications are always delivered as source digests.
+    channels["foreign"]["paused"] = False
     return {"channels": channels}
 
 def initialize():
@@ -81,6 +81,9 @@ def control(action, target):
         raise RuntimeError("Configure NTFY_DIGEST_KEY to enable persistent pause")
     state = load()
     for agent in targets(target):
+        if agent == "foreign":
+            print("foreign: backend pause disabled")
+            continue
         state["channels"][agent]["paused"] = action == "pause"
         print(agent, "paused:", state["channels"][agent]["paused"])
     legacy.save(state)
@@ -94,9 +97,38 @@ def remember(channel, items, queue):
     channel["seen"] = {k: t for k, t in seen.items()
                        if t >= now - 30 * 86400 or k in channel["items"]}
 
+def send_foreign_digest(server, topic, token, items):
+    """Group by source immediately; no secret or queue required."""
+    if not topic or not items:
+        return False
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    delivered = set()
+    ok = True
+    for label, body, keys in legacy.batches(items):
+        body = body.replace(" · 暂停期间资讯汇总**", " · 资讯汇总**", 1)
+        try:
+            response = requests.post(server.rstrip("/") + "/", json={
+                "topic": topic, "title": label + " · 资讯汇总",
+                "message": body, "markdown": True},
+                headers=headers, timeout=30)
+        except requests.RequestException:
+            print("foreign digest network failure")
+            ok = False
+            break
+        if response.status_code != 200:
+            print("foreign digest HTTP", response.status_code)
+            ok = False
+            break
+        delivered.update(keys)
+        print("foreign digest sent:", label, len(keys), "articles")
+        time.sleep(5)
+    return ok and len(delivered) == len(items)
+
 def dispatch(*, send, server_url, foreign_topic, foreign_token, report, rss,
              rss_new, standalone, search, search_new, sender_kwargs):
-    """Use the original sender in normal mode, filtered before formatting."""
+    """Send foreign source digests; preserve domestic routing and optional state."""
     config = rules()
     persistent = legacy.enabled()
     state = load() if persistent else {"channels": {a: empty() for a in AGENTS}}
@@ -117,9 +149,10 @@ def dispatch(*, send, server_url, foreign_topic, foreign_token, report, rss,
         channel = state["channels"][agent]
         topic, token = endpoints[agent]
         if agent == "foreign":
-            # Never send outside durable state; a missing key must not bypass pause.
+            # With no optional persistence, send this run immediately.
             if not persistent:
-                print("foreign: delivery blocked; configure NTFY_DIGEST_KEY")
+                if topic and items:
+                    results.append(send_foreign_digest(server_url, topic, token, items))
                 continue
             remember(channel, items, True)
             legacy.save(state)
