@@ -130,11 +130,6 @@ rss:
       name: 阮一峰的网络日志
       url: http://www.ruanyifeng.com/blog/atom.xml
       enabled: true
-    - id: bing-kw_b1b81yy
-      name: Bing 新闻：人工智能
-      url: https://fxtwitter.com/OpenAI/feed.xml
-      enabled: true
-      max_age_days: 2
     - id: bing-kw_4bvfd1b
       name: openai
       url: https://fxtwitter.com/OpenAI/feed.xml

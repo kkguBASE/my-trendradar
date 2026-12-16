@@ -1,0 +1,7 @@
+# ntfy 来源分类（按用户指定的频道划分，不代表厂商国籍）
+# 热榜平台默认全部属于国内信息员。
+# RSS 按 config.yaml 的 name 字段精确匹配（不区分大小写）；未列出的 RSS 属于国外信息员。
+# 联网搜索按来源名称匹配 domestic_search_names，其他搜索结果属于国外信息员。
+domestic_rss_names:
+  - 阮一峰的网络日志
+domestic_search_names: []

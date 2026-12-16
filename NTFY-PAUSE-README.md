@@ -1,26 +1,36 @@
-# ntfy 暂停与恢复汇总
+# 双信息员 ntfy 使用说明
 
-## 使用方法
+## 初次配置（只需一次）
 
-1. GitHub → Actions → Get Hot News → Run workflow（分支 master）。
-2. 第一次先选 run，等待绿色完成，建立已有新闻链接基线。
-3. 想暂停时，选择 digest_action = pause 并运行。等待绿色完成后，后续定时任务照常采集，ntfy 不发送。
-4. 想恢复时，选择 digest_action = resume 并运行。程序会先采集一次，再把积累的消息按来源发送，每个来源尽量一条，不超过 3800 UTF-8 字节；过长按完整链接分批。
-5. 平时无需手动操作，原有每小时调度保持不变。不要用 ntfy 手机端静音按钮代替这里的控制，它不会通知 GitHub。
-6. 如果恢复失败，检查 Send pending ntfy digest 与 Save encrypted ntfy queue 步骤，剩余未确认发送的项目会在后续运行重试；网络确认丢失、任务取消等情况下仍可能重复。
+1. 保持原来的 NTFY_TOPIC、NTFY_TOKEN 不变，原主题为国外信息员。
+2. 在 ntfy 手机应用中订阅一个新的、不易猜测的随机主题，显示名称设为「国内信息员」。使用与原主题相同的服务器。
+3. 在 GitHub 仓库 Settings → Secrets and variables → Actions → New repository secret 添加 NTFY_DOMESTIC_TOPIC，值为新主题的实际名称（不是显示名称）。如果新主题需要认证，可添加 NTFY_DOMESTIC_TOKEN；公开主题通常不需要令牌。
+4. 在本地终端运行 `python -c "import secrets; print(secrets.token_hex(32))"` 生成独立随机密钥，并将输出仅保存为 GitHub repository secret NTFY_DIGEST_KEY。不要提交到公开仓库或发送到聊天。若旧加密队列已经使用 NTFY_TOKEN 加密，必须先迁移或恢复发送，不能直接替换密钥。
+5. 两个主题必须不同。打开 Actions → Get Hot News → Run workflow，分支 master，digest_action=run，digest_target=both。等待绿色完成并核对手机端两个主题的内容。
 
-## 存储与配置
+## 分类规则
 
-- 单个 ntfy 主题受支持，沿用现有 NTFY_TOPIC、NTFY_SERVER_URL、NTFY_TOKEN secrets。
-- 推荐设置独立的高强度随机 NTFY_DIGEST_KEY（32 字节随机值，例如在本地终端用 `python -c "import secrets; print(secrets.token_hex(32))"` 生成），仅保存到 GitHub Actions Secrets，不能写到公开仓库或日志。没有独立密钥时使用现有 NTFY_TOKEN；两者都没有时普通推送保持原样，暂停/恢复拒绝运行。启用后不要随意更换或删除密钥，否则历史队列不可解密。
-- 队列使用 Fernet 认证加密，密文存放在独立 ntfy-digest-state 分支的 ntfy-digest-state.enc 文件；不要删除此分支。Check In 删除历史运行记录时不会删除这个分支。公开仓库的旧密文仍会留在 Git 历史中，故请保护密钥。
-- 暂存的是原配置正常会发送的报告条目（保留原有关键词/AI/区域筛选），按来源及链接去重。首次运行之前的条目可能缺少历史基线；准确范围是暂停期间实际采集到、且近期没有观察到的条目，不保证补抓未被 RSS/热榜提供的所有文章。
-- 暂停只影响 ntfy，不影响其他通知渠道、采集、AI 翻译或现有网页报告。
-- 定时任务可能延迟，请等待上次手动操作完成后再切换状态。保留原项目七天签到机制。长时间积压仍受 GitHub 文件大小、工作流运行时间和 ntfy 额度限制。若单条 URL 自身超过限制，保留待处理，不丢弃。
-- 若要回滚，先恢复发送清空队列，再回退功能提交；不要直接删除队列。
+- 国内：今日头条、百度热搜、华尔街见闻、澎湃新闻、bilibili 热搜、财联社、凤凰网、贴吧、微博、抖音、知乎以及阮一峰。
+- 国外：OpenAI、ChatGPT、Claude、Anthropic、Google AI、Hugging Face、DeepSeek、Qwen、Kimi、GLM、MiniMax、Qoder、OpenCode、奥特曼、Tibo、Hacker News。
+- 新增 RSS 默认归入国外；如需归入国内，把该订阅在 config/config.yaml 中的 name 字段添加到 config/ntfy_agents.yaml 的 domestic_rss_names。现有热榜全部归国内；联网搜索默认归国外，可按来源名配置国内。
+- 原有抓取及关键词筛选不变。混合 AI 分析不发送到任一 ntfy 主题，防止交叉泄露；网页和其他通知渠道保持原逻辑。
+- 已去掉误命名为 Bing 新闻的重复 OpenAI RSS，它与保留的 OpenAI 订阅链接完全相同。
+
+## 暂停和恢复
+
+在 Actions → Get Hot News → Run workflow 里选择：
+
+- digest_action: run（正常运行，保留暂停状态）、pause（暂停）、resume（恢复）。
+- digest_target: domestic（仅国内）、foreign（仅国外）、both（两个一起）。
+- 等待操作运行完成。暂停期间每小时仍抓取；恢复前先采集一次，随后按来源合并队列，同一来源尽可能一条，超过 3800 字节才分批。恢复时另一个信息员保持自己的状态。
+- ntfy 手机端静音不会通知 GitHub，不能代替上述操作。
+- 缺少加密密钥时正常分类推送仍可运行，但暂停和持久化不可用。缺少国内主题时国内消息不会转发到国外；如已启用加密则会暂存国内消息，否则不会保存。
+- 暂停期间仅保证归集实际抓取且通过筛选的资讯，不能补抓源站遗漏的内容。首次运行前没有去重基线。正常模式沿用原当前榜单逻辑；旧热点可能再次出现。
+- 未发送成功的汇总保留在队列后续重试；遇到网络确认丢失、工作流取消、写回失败时可能重复。超长的单个 URL 保留待处理。
+- 密文保存在 ntfy-digest-state 分支，不要删除或随意更换密钥。保留七天 Check In 机制。两个信息员共用 ntfy 服务限额，GitHub 调度可能延迟。
 
 ## 测试
 
-`python -m unittest discover -s tests -p test_ntfy_pause_digest.py -v`
+`python -m unittest discover -s tests -p 'test_ntfy_*.py' -v`
 
-测试不调用真实 ntfy 接口。真实手机接收、GitHub Secrets 与队列写入需要上线后执行一次 run → pause → resume 确认。
+自动测试模拟通知，不调用真实 ntfy。上线后需要配置 secrets 并进行手机接收验证。
