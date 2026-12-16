@@ -17,6 +17,7 @@ on:
       - feature/ntfy-pause-digest
       - feature/dual-ntfy-agents
       - feature/foreign-incremental
+      - feature/foreign-direct-digest
 permissions:
   contents: read
 jobs:
