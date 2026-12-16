@@ -23,6 +23,13 @@ glm:
   - https://free-llm-intel.aishort.top/feeds/llm-news-zhipu_glm.xml
 minimax:
   - https://free-llm-intel.aishort.top/feeds/llm-news-minimax.xml
+# Sam Altman's personal blog is not his X timeline.
+rss_1tt2lzu:
+  - https://blog.samaltman.com/posts.atom
 tibo:
+  - https://nitter.mie.foundation/thsottiaux/rss
+  # Unofficial Bluesky mirrors; availability and recency are not guaranteed.
+  - https://bsky.app/profile/thsottiaux-bot.eurosky.social/rss
+  - https://bsky.app/profile/thsottiaux-mirr.selfhosted.social/rss
   - https://fxtwitter.com/thsottiaux/feed.atom
   - https://nitter.rdrama.net/thsottiaux/rss
