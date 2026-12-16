@@ -225,7 +225,7 @@ rss:
     #   - 默认内置 DeepSeek 搜索引擎，后续也可接入其他搜索服务
     # ===============================================================
 web_search:
-  enabled: true # 是否开启联网搜索（true=开启, false=关闭，默认关闭）
+  enabled: false # 是否开启联网搜索（true=开启, false=关闭，默认关闭）
   provider: "deepseek" # 搜索引擎（默认 deepseek，后续可扩展其他引擎）
   queries_file: ""
     # 搜索任务文件（留空默认用 config/search_queries.txt）
@@ -590,7 +590,7 @@ ai_analysis:
 # 对推送标题进行翻译，不包含 AI 分析的内容
 # ===============================================================
 ai_translation:
-  enabled: true # 是否启用翻译功能（true=启用, false=关闭）
+  enabled: false # 是否启用翻译功能（true=启用, false=关闭）
   language: "中文" # 翻译目标语言（如 "English", "Korean", "法语"）
   prompt_file: "ai_translation_prompt.txt" # 提示词文件（相对于 config 目录）
 
