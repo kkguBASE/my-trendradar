@@ -88,7 +88,8 @@ jobs:
           clean: true
 
       - name: Log trigger
-        run: echo "Crawler trigger: $GITHUB_EVENT_NAME at $(date -u +%FT%TZ)"
+        run: |
+          echo "Crawler trigger: $GITHUB_EVENT_NAME at $(date -u +%FT%TZ)"
 
       - name: Check Expiration
         env:
