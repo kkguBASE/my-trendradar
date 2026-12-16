@@ -35,7 +35,15 @@ on:
     #   "15 * * * *"     → 每小时第15分钟 / minute 15 every hour
     #   "30 0-14 * * *"  → 北京时间 8:00-22:00 每小时第30分钟 / Beijing 8am-10pm
     #
-    - cron: "33 * * * *"
+    - cron: "37 * * * *"
+
+  # A workflow configuration change triggers one immediate validation run.
+  # State-branch writes do not match this filter.
+  push:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/crawler.yml'
 
   workflow_dispatch:
     inputs:
@@ -78,6 +86,9 @@ jobs:
         with:
           fetch-depth: 1
           clean: true
+
+      - name: Log trigger
+        run: echo "Crawler trigger: $GITHUB_EVENT_NAME at $(date -u +%FT%TZ)"
 
       - name: Check Expiration
         env:
