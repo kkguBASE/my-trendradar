@@ -34,6 +34,8 @@ class DualAgentsTest(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         self.sender = Mock(return_value=True)
+        dual.initialize()
+        dual.control("resume", "foreign")
 
     def dispatch(self, hot=(), rss=(), search=(), standalone=None):
         return dual.dispatch(send=self.sender, server_url="https://example.test",
@@ -46,10 +48,11 @@ class DualAgentsTest(unittest.TestCase):
         self.dispatch(hot=[item("微博", 1)], rss=[item("阮一峰的网络日志", 2)] +
             [item(name, 10+i) for i,name in enumerate(foreign)],
             search=[item("Search", 30)])
-        f, d = [c.kwargs for c in self.sender.call_args_list]
-        self.assertEqual((f["topic"], d["topic"]), ("foreign-test", "domestic-test"))
-        self.assertEqual(f["report_data"]["stats"], [])
-        self.assertEqual([x["source_name"] for x in f["rss_items"][0]["titles"]], foreign)
+        d = self.sender.call_args.kwargs
+        self.assertEqual(d["topic"], "domestic-test")
+        queued = dual.load()["channels"]["foreign"]["items"]
+        self.assertEqual({x["source"] for x in queued.values()}, set(foreign + ["Search"]))
+        self.assertEqual(len(queued), 9)
         self.assertEqual(d["rss_items"][0]["titles"][0]["source_name"], "阮一峰的网络日志")
         self.assertEqual(d["report_data"]["stats"][0]["titles"][0]["source_name"], "微博")
         self.assertEqual(d["search_items"], [])
@@ -62,13 +65,15 @@ class DualAgentsTest(unittest.TestCase):
         self.dispatch(hot=[item("微博", 1), item("微博", 3), item("百度", 4)],
                       rss=[item("OpenAI", 5)])
         self.dispatch(hot=[item("微博", 6), item("百度", 4)], rss=[item("OpenAI", 7)])
-        self.assertEqual([x.kwargs["topic"] for x in self.sender.call_args_list], ["foreign-test", "foreign-test"])
+        self.sender.assert_not_called()
         state = dual.load()["channels"]
         self.assertEqual(len(state["domestic"]["items"]), 3)
         self.assertFalse(state["foreign"]["paused"])
         with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
             dual.flush()
-            post.assert_not_called()
+            self.assertEqual(post.call_count, 1)
+            self.assertEqual(post.call_args.kwargs["json"]["topic"], "foreign-test")
+            post.reset_mock()
             dual.control("resume", "domestic")
             dual.flush()
             self.assertEqual(post.call_count, 2)
@@ -101,17 +106,50 @@ class DualAgentsTest(unittest.TestCase):
     def test_missing_domestic_topic_never_leaks_to_foreign(self):
         with patch.dict(os.environ, {"NTFY_DOMESTIC_TOPIC": ""}):
             self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", 2)])
-            self.assertEqual(self.sender.call_count, 1)
-            self.assertEqual(self.sender.call_args.kwargs["report_data"]["stats"], [])
+            self.sender.assert_not_called()
+            self.assertEqual(len(dual.load()["channels"]["foreign"]["items"]), 1)
             self.assertEqual(len(dual.load()["channels"]["domestic"]["items"]), 1)
 
-    def test_normal_routing_without_encryption_key(self):
+    def test_foreign_fail_closed_without_encryption_key(self):
         with patch.dict(os.environ, {"NTFY_DIGEST_ENABLED": "0"}):
             self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", 2)])
-            self.assertEqual(self.sender.call_count, 2)
-            self.assertFalse(dual.legacy.STATE.exists())
+            self.assertEqual(self.sender.call_count, 1)
+            self.assertEqual(self.sender.call_args.kwargs["topic"], "domestic-test")
             with self.assertRaises(RuntimeError):
                 dual.control("pause", "foreign")
+
+    def test_fresh_state_starts_paused(self):
+        dual.legacy.STATE.unlink()
+        dual.initialize()
+        self.assertTrue(dual.load()["channels"]["foreign"]["paused"])
+        self.dispatch(rss=[item("OpenAI", 1)])
+        with patch.object(dual.requests, "post") as post:
+            dual.flush()
+            post.assert_not_called()
+        self.assertEqual(len(dual.load()["channels"]["foreign"]["items"]), 1)
+
+    def test_foreign_only_new_grouped_and_no_empty_send(self):
+        with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
+            self.dispatch(rss=[item("OpenAI", 1), item("OpenAI", 2), item("Qwen", 3)])
+            dual.flush()
+            self.assertEqual(post.call_count, 2)
+            post.reset_mock()
+            self.dispatch(rss=[item("OpenAI", 1), item("Qwen", 3)])
+            dual.flush()
+            post.assert_not_called()
+            self.dispatch(rss=[item("OpenAI", 1), item("OpenAI", 4)])
+            dual.flush()
+            self.assertEqual(post.call_count, 1)
+            body = post.call_args.kwargs["json"]["message"]
+            self.assertIn("https://example.test/4", body)
+            self.assertNotIn("https://example.test/1", body)
+
+    def test_standalone_unfiltered_news_and_duplicate_url(self):
+        one = item("机器之心", 1)
+        self.dispatch(rss=[one], standalone={"rss_feeds": [
+            {"id": "jiqizhixin", "name": "机器之心", "items": [one, item("机器之心", 2)]}]})
+        queued = dual.load()["channels"]["foreign"]["items"]
+        self.assertEqual(len(queued), 2)
 
     def test_migrate_existing_queue(self):
         old = dual.legacy.collect({"stats": group(item("微博", 1))}, group(item("DeepSeek", 2)), [], {}, [], [])
