@@ -819,56 +819,30 @@ class NotificationDispatcher:
         )
         display_regions = display_regions or {}
 
-        from .pause_digest import intercept
-        if intercept(report_data, rss_items, rss_new_items, standalone_data, search_items, search_new_items):
-            return True
+        from .dual_ntfy import dispatch
 
-        ntfy_server_url = self.config["NTFY_SERVER_URL"]
-        ntfy_topics = parse_multi_account_config(self.config["NTFY_TOPIC"])
-        ntfy_tokens = parse_multi_account_config(self.config.get("NTFY_TOKEN", ""))
-
-        if not ntfy_server_url or not ntfy_topics:
-            return False
-
-        if ntfy_tokens and len(ntfy_tokens) != len(ntfy_topics):
-            print(
-                f"❌ ntfy 配置错误：topic 数量({len(ntfy_topics)})与 token 数量({len(ntfy_tokens)})不一致，跳过 ntfy 推送"
-            )
-            return False
-
-        ntfy_topics = limit_accounts(ntfy_topics, self.max_accounts, "ntfy")
-        if ntfy_tokens:
-            ntfy_tokens = ntfy_tokens[: len(ntfy_topics)]
-
-        results = []
-        for i, topic in enumerate(ntfy_topics):
-            if topic:
-                token = get_account_at_index(ntfy_tokens, i, "") if ntfy_tokens else ""
-                account_label = f"账号{i+1}" if len(ntfy_topics) > 1 else ""
-                result = send_to_ntfy(
-                    server_url=ntfy_server_url,
-                    topic=topic,
-                    token=token,
-                    report_data=report_data,
-                    report_type=report_type,
-                    update_info=update_info,
-                    proxy_url=proxy_url,
-                    mode=mode,
-                    account_label=account_label,
-                    batch_size=3800,
-                    split_content_func=self.split_content_func,
-                    rss_items=rss_items,
-                    rss_new_items=rss_new_items,
-                    ai_analysis=ai_analysis,
-                    display_regions=display_regions,
-                    standalone_data=standalone_data,
-                    search_items=search_items,
-                    search_new_items=search_new_items,
-                    show_search_snippet=show_search_snippet,
-                )
-                results.append(result)
-
-        return any(results) if results else False
+        return dispatch(
+            send=send_to_ntfy,
+            server_url=self.config["NTFY_SERVER_URL"],
+            foreign_topic=self.config["NTFY_TOPIC"],
+            foreign_token=self.config.get("NTFY_TOKEN", "") or "",
+            report=report_data,
+            rss=rss_items,
+            rss_new=rss_new_items,
+            standalone=standalone_data,
+            search=search_items,
+            search_new=search_new_items,
+            sender_kwargs={
+                "report_type": report_type,
+                "update_info": update_info,
+                "proxy_url": proxy_url,
+                "mode": mode,
+                "batch_size": 3800,
+                "split_content_func": self.split_content_func,
+                "display_regions": display_regions,
+                "show_search_snippet": show_search_snippet,
+            },
+        )
 
     def _send_bark(
         self,
