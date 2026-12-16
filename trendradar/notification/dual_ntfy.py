@@ -61,7 +61,13 @@ def load():
         source = item.get("source", "")
         a = "domestic" if source in old_domestic else route("rss", source, config)
         channels[a]["items"][key] = item
+    # The user has requested a real pause. Fresh installations start foreign paused.
+    if not state.get("items") and not state.get("seen") and not state.get("paused"):
+        channels["foreign"]["paused"] = True
     return {"channels": channels}
+
+def initialize():
+    legacy.save(load())
 
 def targets(target):
     if target == "both":
@@ -110,6 +116,16 @@ def dispatch(*, send, server_url, foreign_topic, foreign_token, report, rss,
         items = legacy.collect(*data)
         channel = state["channels"][agent]
         topic, token = endpoints[agent]
+        if agent == "foreign":
+            # Never send outside durable state; a missing key must not bypass pause.
+            if not persistent:
+                print("foreign: delivery blocked; configure NTFY_DIGEST_KEY")
+                continue
+            remember(channel, items, True)
+            legacy.save(state)
+            print("foreign queued:", len(channel["items"]), "paused:", channel["paused"])
+            results.append(True)
+            continue
         pending = persistent and (channel["paused"] or bool(channel["items"]) or not topic)
         if pending:
             remember(channel, items, True)
@@ -159,6 +175,8 @@ def flush():
         if token:
             headers["Authorization"] = "Bearer " + token
         for label, body, keys in legacy.batches(channel["items"]):
+            if agent == "foreign":
+                body = body.replace(" · 暂停期间资讯汇总**", " · 新增资讯汇总**", 1)
             try:
                 response = requests.post(server + "/", json={"topic": topic,
                     "title": label + " · 资讯汇总", "message": body, "markdown": True},
@@ -182,6 +200,8 @@ if __name__ == "__main__":
     import sys
     if sys.argv[1] == "flush":
         flush()
+    elif sys.argv[1] == "initialize":
+        initialize()
     elif sys.argv[1] in ("pause", "resume"):
         control(sys.argv[1], sys.argv[2])
     else:
