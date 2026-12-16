@@ -198,6 +198,7 @@ jobs:
           if ! grep -qx EMPTY_V1 "$RUNNER_TEMP/ntfy-digest/state.enc"; then
             uv run python -m trendradar.notification.pause_digest unseal "$RUNNER_TEMP/ntfy-digest/state.enc"
           fi
+          uv run python -m trendradar.notification.dual_ntfy initialize
           if [ "$DIGEST_ACTION" = pause ]; then
             uv run python -m trendradar.notification.dual_ntfy pause "$DIGEST_TARGET"
           fi
