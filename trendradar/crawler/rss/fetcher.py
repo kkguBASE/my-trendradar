@@ -7,6 +7,9 @@ RSS 抓取器
 
 import time
 import random
+from pathlib import Path
+
+import yaml
 from dataclasses import dataclass
 from typing import List, Dict, Optional, Tuple
 
@@ -65,7 +68,38 @@ class RSSFetcher:
         self.default_max_age_days = default_max_age_days
 
         self.parser = RSSParser()
+        self.fallbacks = self._load_fallbacks()
         self.session = self._create_session()
+
+    @staticmethod
+    def _load_fallbacks() -> Dict:
+        path = Path("config/rss_fallbacks.yaml")
+        if not path.exists():
+            return {}
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if not isinstance(data, dict):
+            raise ValueError("RSS fallback configuration must be a mapping")
+        return data
+
+    def _fetch_url(self, url: str):
+        # One retry for transient failures; honor Retry-After.
+        for attempt in range(2):
+            try:
+                response = self.session.get(url, timeout=self.timeout)
+                response.raise_for_status()
+                return self.parser.parse(response.text, url)
+            except requests.RequestException as e:
+                error_response = e.response
+                retryable = isinstance(e, (requests.Timeout, requests.ConnectionError)) and not isinstance(
+                    e, requests.exceptions.SSLError
+                )
+                if isinstance(e, requests.HTTPError):
+                    retryable = error_response is not None and error_response.status_code in {
+                        408, 500, 502, 503, 504
+                    }
+                if (not retryable or attempt == 1 or
+                        (error_response is not None and "Retry-After" in error_response.headers)):
+                    raise
 
     def _create_session(self) -> requests.Session:
         """创建请求会话"""
@@ -95,30 +129,21 @@ class RSSFetcher:
             (条目列表, 错误信息) 元组
         """
         try:
-            # 瞬时请求故障只额外尝试一次，不增加等待。
-            for attempt in range(2):
+            urls = [feed.url] + list(self.fallbacks.get(feed.id, []))
+            last_error = None
+            for index, url in enumerate(dict.fromkeys(urls)):
                 try:
-                    response = self.session.get(feed.url, timeout=self.timeout)
-                    response.raise_for_status()
+                    parsed_items = self._fetch_url(url)
+                    if not parsed_items and index < len(urls) - 1:
+                        raise ValueError("empty feed; trying fallback")
+                    if index:
+                        print(f"[RSS] {feed.name}: 备用源 {index} 成功")
                     break
-                except requests.RequestException as e:
-                    error_response = e.response
-                    retryable = isinstance(e, (requests.Timeout, requests.ConnectionError)) and not isinstance(
-                        e, requests.exceptions.SSLError
-                    )
-                    if isinstance(e, requests.HTTPError):
-                        retryable = error_response is not None and error_response.status_code in {
-                            408, 500, 502, 503, 504
-                        }
-                    # 不提前重试带服务端等待指令的失败响应。
-                    if (
-                        not retryable
-                        or attempt == 1
-                        or (error_response is not None and "Retry-After" in error_response.headers)
-                    ):
-                        raise
-
-            parsed_items = self.parser.parse(response.text, feed.url)
+                except (requests.RequestException, ValueError) as exc:
+                    last_error = exc
+                    print(f"[RSS] {feed.name}: 候选源 {index + 1} 失败 ({type(exc).__name__})")
+            else:
+                raise last_error or ValueError("No RSS candidate")
 
             # 限制条目数量（0=不限制）
             if feed.max_items > 0:
