@@ -56,6 +56,15 @@ on:
           - run
           - pause
           - resume
+      digest_target:
+        description: "Which information agent to pause/resume"
+        required: true
+        default: both
+        type: choice
+        options:
+          - both
+          - domestic
+          - foreign
 
 concurrency:
   group: crawler-${{ github.ref_name }}
@@ -76,7 +85,10 @@ jobs:
       NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       NTFY_SERVER_URL: ${{ secrets.NTFY_SERVER_URL }}
+      NTFY_DOMESTIC_TOPIC: ${{ secrets.NTFY_DOMESTIC_TOPIC }}
+      NTFY_DOMESTIC_TOKEN: ${{ secrets.NTFY_DOMESTIC_TOKEN }}
       DIGEST_ACTION: ${{ inputs.digest_action || 'run' }}
+      DIGEST_TARGET: ${{ inputs.digest_target || 'both' }}
       DIGEST_BRANCH: ntfy-digest-state
       DIGEST_FILE: ntfy-digest-state.enc
 
@@ -185,7 +197,7 @@ jobs:
             uv run python -m trendradar.notification.pause_digest unseal "$RUNNER_TEMP/ntfy-digest/state.enc"
           fi
           if [ "$DIGEST_ACTION" = pause ]; then
-            uv run python -m trendradar.notification.pause_digest pause
+            uv run python -m trendradar.notification.dual_ntfy pause "$DIGEST_TARGET"
           fi
 
       - name: Run crawler
@@ -228,9 +240,9 @@ jobs:
         if: success() && env.NTFY_DIGEST_ENABLED == '1'
         run: |
           if [ "$DIGEST_ACTION" = resume ]; then
-            uv run python -m trendradar.notification.pause_digest resume
+            uv run python -m trendradar.notification.dual_ntfy resume "$DIGEST_TARGET"
           fi
-          uv run python -m trendradar.notification.pause_digest flush
+          uv run python -m trendradar.notification.dual_ntfy flush
 
       - name: Seal ntfy queue
         id: digest_seal
