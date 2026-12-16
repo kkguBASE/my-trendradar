@@ -4,7 +4,7 @@
 bing-kw_4bvfd1b:
   - https://openai.com/news/rss.xml
 chatgpt:
-  - https://openai.com/news/rss.xml
+  - https://openai.com/products/release-notes/rss.xml
 claude:
   - https://claude.com/resources/articles/rss.xml
 anthropicai:
@@ -25,4 +25,4 @@ minimax:
   - https://free-llm-intel.aishort.top/feeds/llm-news-minimax.xml
 tibo:
   - https://fxtwitter.com/thsottiaux/feed.atom
-  - https://xcancel.com/thsottiaux/rss
+  - https://nitter.rdrama.net/thsottiaux/rss
