@@ -191,6 +191,22 @@ rss:
       name: Qoder
       url: https://github.com/QoderAI/changelog-zh_CN/releases.atom
       enabled: true
+    - id: arxiv-ai
+      name: arXiv
+      url: https://rss.arxiv.org/rss/cs.AI+cs.LG+cs.CL+cs.CV
+      enabled: true
+    - id: jiqizhixin
+      name: 机器之心
+      url: https://wechat2rss.xlab.app/feed/51e92aad2728acdd1fda7314be32b16639353001.xml
+      enabled: true
+    - id: qbitai
+      name: 量子位
+      url: https://www.qbitai.com/feed
+      enabled: true
+    - id: xinzhiyuan
+      name: 新智元
+      url: https://wechat2rss.xlab.app/feed/ede30346413ea70dbef5d485ea5cbb95cca446e7.xml
+      enabled: true
     # 自定义源示例
     # - id: "custom-feed"
     #   name: "自定义源"
