@@ -370,8 +370,27 @@ display:
     platforms:
       []
       # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
-    rss_feeds: [] # RSS 源 ID 列表（如 ["hacker-news"]）
-    max_items: 20 # 每个源最多展示条数（0=不限制）
+    # AI 厂商、负责人、AI 媒体完整采集（仍应用 RSS 新鲜度限制）；arXiv/Hacker News 保留关键词筛选
+    rss_feeds:
+      - bing-kw_4bvfd1b
+      - chatgpt
+      - claude
+      - anthropicai
+      - googleai
+      - huggingface
+      - deepseek
+      - qwen
+      - kimi
+      - glm
+      - minimax
+      - rss_1tt2lzu
+      - tibo
+      - opencode
+      - qoder
+      - jiqizhixin
+      - qbitai
+      - xinzhiyuan
+    max_items: 0 # 不截断上述 RSS 的新鲜条目
 
 # ===============================================================
 # 6. 推送通知

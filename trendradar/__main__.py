@@ -850,7 +850,12 @@ class NewsAnalyzer:
         has_news_content = self._has_valid_content(stats, new_titles)
         has_rss_content = bool(rss_items and len(rss_items) > 0)
         has_search_content = bool(search_items and len(search_items) > 0)
-        has_any_content = has_news_content or has_rss_content or has_search_content
+        has_standalone_content = any(
+            feed.get("items")
+            for group in ("platforms", "rss_feeds")
+            for feed in (standalone_data or {}).get(group, [])
+        )
+        has_any_content = has_news_content or has_rss_content or has_search_content or has_standalone_content
 
         # 计算各数据源匹配条数
         news_count = sum(len(stat.get("titles", [])) for stat in stats) if stats else 0
