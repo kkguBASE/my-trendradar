@@ -15,14 +15,25 @@ huggingface:
   - https://huggingface.co/blog/feed.xml
 deepseek:
   - https://free-llm-intel.aishort.top/feeds/llm-news-deepseek.xml
+  - https://rsshub.app/deepseek/news
+  - https://rsshub.qjai.org/deepseek/news
 qwen:
   - https://free-llm-intel.aishort.top/feeds/llm-news-aliyun_qwen.xml
+  - https://rsshub.app/qwen/blog
+  - https://rsshub.qjai.org/qwen/blog
 kimi:
   - https://free-llm-intel.aishort.top/feeds/llm-news-moonshot_kimi.xml
+  - https://rsshub.app/kimi/blog
+  - https://wechat2rss.bestblogs.dev/feed/c5c43d4bc17bae656763859ed0903bb6314ec6fe.xml
 glm:
   - https://free-llm-intel.aishort.top/feeds/llm-news-zhipu_glm.xml
+  - https://rsshub.app/zhipuai/news
+  - https://docs.z.ai/release-notes/new-released/rss.xml
 minimax:
   - https://free-llm-intel.aishort.top/feeds/llm-news-minimax.xml
+  - https://rsshub.app/minimax/news
+  - https://rsshub.app/minimax/blog
+  - https://wechat2rss.bestblogs.dev/feed/00306b171f754d463b28cf83f3ba086ad009b430.xml
 # Sam Altman's personal blog is not his X timeline.
 rss_1tt2lzu:
   - https://blog.samaltman.com/posts.atom
@@ -49,3 +60,9 @@ xinzhiyuan:
 qoder:
   - https://github.com/QoderAI/changelog-cli/releases.atom
   - https://github.com/QoderAI/changelog-app/releases.atom
+  - https://github.com/QoderAI/changelog-QoderWork/releases.atom
+  - https://github.com/QoderAI/blog/releases.atom
+
+opencode:
+  - https://github.com/anomalyco/opencode/tags.atom
+  - https://rsshub.app/github/release/anomalyco/opencode
