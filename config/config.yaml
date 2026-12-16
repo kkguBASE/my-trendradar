@@ -275,6 +275,75 @@ rss:
       name: "Matt Shumer"
       url: https://somethingbig.ai/feed.xml
       enabled: true
+    # 国内知识媒体（正面连接暂为播客，硅星人为 Pro）
+    - id: cn-zhiwei
+      name: "知危"
+      url: https://rsshub.bestblogs.dev/sohu/mp/120810994
+      enabled: true
+    - id: cn-vista
+      name: "Vista看天下"
+      url: https://plink.anyfeeder.com/weixin/vistaweek
+      enabled: true
+    - id: cn-latepost
+      name: "晚点 LatePost"
+      url: https://wechat2rss.bestblogs.dev/feed/c442206ec9957f3c52f2f40300ca532079538b31.xml
+      enabled: true
+    - id: cn-chaping
+      name: "差评 X.PIN"
+      url: https://wechat2rss.xlab.app/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml
+      enabled: true
+    - id: cn-yuanchuan
+      name: "远川研究所"
+      url: https://wechat2rss.bestblogs.dev/feed/fae262a71b2c0f867011d3c40e02bff3272d90df.xml
+      enabled: true
+    - id: cn-silicon
+      name: "硅星人Pro"
+      url: https://wechat2rss.bestblogs.dev/feed/c62ceda9eed269d851802bdbc5f33c4fabbf7462.xml
+      enabled: true
+    - id: cn-geekpark
+      name: "极客公园"
+      url: https://wechat2rss.bestblogs.dev/feed/11ea7163fbea99e2ab9fa2812ac3d179574886cc.xml
+      enabled: true
+    - id: cn-welle
+      name: "浪潮工作室"
+      url: https://wechat2rss.bestblogs.dev/feed/4badc49b90ce718fb6f4b9e80393463916eaca77.xml
+      enabled: true
+    - id: cn-neweekly
+      name: "新周刊"
+      url: https://wechat2rss.bestblogs.dev/feed/caded2232a667e519168abd292ed0784d1442c69.xml
+      enabled: true
+    - id: cn-lifeweek
+      name: "三联生活周刊"
+      url: https://wechat2rss.bestblogs.dev/feed/29d9e4b80072d04e39dc5a25735733853496390d.xml
+      enabled: true
+    - id: cn-positive
+      name: "正面连接（播客）"
+      url: https://rsshub.bestblogs.dev/xiaoyuzhou/podcast/61a3847fc9d6793ec50e0e65
+      enabled: true
+    - id: cn-renwu
+      name: "人物"
+      url: https://wechat2rss.bestblogs.dev/feed/ffd27daeb694ea7d39b113aa143deb3669d4a4a4.xml
+      enabled: true
+    - id: cn-planet
+      name: "星球研究所"
+      url: https://wechat2rss.bestblogs.dev/feed/1626938486da8a55e24292d98188a33aa4a6050b.xml
+      enabled: true
+    - id: cn-earth
+      name: "地球知识局"
+      url: https://wechat2rss.bestblogs.dev/feed/c8500fccbf17324e8e865ef13e1fe972c946ee7c.xml
+      enabled: true
+    - id: cn-scientific
+      name: "环球科学"
+      url: https://wechat2rss.bestblogs.dev/feed/8cbe556234151dbfd436797112383282f3fd3b1c.xml
+      enabled: true
+    - id: cn-guokr
+      name: "果壳"
+      url: https://wechat2rss.bestblogs.dev/feed/f6110e1e1dd6986dacc3aa77cc3ea15dbe00ebdc.xml
+      enabled: true
+    - id: cn-intellectual
+      name: "知识分子"
+      url: https://wechat2rss.bestblogs.dev/feed/e32f65752d69e5ddab37891db2849a93bde4447b.xml
+      enabled: true
     # 自定义源示例
     # - id: "custom-feed"
     #   name: "自定义源"
@@ -473,6 +542,23 @@ display:
       - creator-gergely-orosz
       - creator-ethan-mollick
       - creator-matt-shumer
+      - cn-zhiwei
+      - cn-vista
+      - cn-latepost
+      - cn-chaping
+      - cn-yuanchuan
+      - cn-silicon
+      - cn-geekpark
+      - cn-welle
+      - cn-neweekly
+      - cn-lifeweek
+      - cn-positive
+      - cn-renwu
+      - cn-planet
+      - cn-earth
+      - cn-scientific
+      - cn-guokr
+      - cn-intellectual
     max_items: 0 # 不截断上述 RSS 的新鲜条目
 
 # ===============================================================

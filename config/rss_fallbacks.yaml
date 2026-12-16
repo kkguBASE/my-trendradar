@@ -172,75 +172,36 @@ creator-matt-shumer:
   - https://www.somethingbig.ai/feed.xml
   - https://teapawt.org/mattshumer_/rss
 
-# Domestic candidate feeds for cloud testing only.
+# 国内知识媒体：2026-12-17 云端验证非空；去除同一入口仅查询参数不同的重复地址。
 
 cn-zhiwei:
-  - https://rsshub.bestblogs.dev/sohu/mp/120810994
   - https://www.youtube.com/feeds/videos.xml?channel_id=UChB7toFAFQx_t5CkiBr1zEA
-
-cn-vista:
-  - https://plink.anyfeeder.com/weixin/vistaweek
-  - https://plink.anyfeeder.com/weixin/vistaweek?format=rss
 
 cn-latepost:
   - https://rsshub.bestblogs.dev/latepost
-  - https://wechat2rss.bestblogs.dev/feed/c442206ec9957f3c52f2f40300ca532079538b31.xml
-
-cn-chaping:
-  - https://wechat2rss.xlab.app/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml
-  - https://wechat2rss.xlab.app/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml?format=rss
-
-cn-yuanchuan:
-  - https://wechat2rss.bestblogs.dev/feed/fae262a71b2c0f867011d3c40e02bff3272d90df.xml
-  - https://wechat2rss.bestblogs.dev/feed/fae262a71b2c0f867011d3c40e02bff3272d90df.xml?format=rss
-
-cn-silicon:
-  - https://wechat2rss.bestblogs.dev/feed/c62ceda9eed269d851802bdbc5f33c4fabbf7462.xml
-  - https://wechat2rss.bestblogs.dev/feed/c62ceda9eed269d851802bdbc5f33c4fabbf7462.xml?format=rss
 
 cn-geekpark:
   - https://wechat2rss.xlab.app/feed/1a5aec98e71c707c8ca092bc2c255b9d4bac477d.xml
-  - https://wechat2rss.bestblogs.dev/feed/11ea7163fbea99e2ab9fa2812ac3d179574886cc.xml
-
-cn-welle:
-  - https://wechat2rss.bestblogs.dev/feed/4badc49b90ce718fb6f4b9e80393463916eaca77.xml
-  - https://wechat2rss.bestblogs.dev/feed/4badc49b90ce718fb6f4b9e80393463916eaca77.xml?format=rss
-
-cn-neweekly:
-  - https://wechat2rss.bestblogs.dev/feed/caded2232a667e519168abd292ed0784d1442c69.xml
-  - https://wechat2rss.bestblogs.dev/feed/caded2232a667e519168abd292ed0784d1442c69.xml?format=rss
 
 cn-lifeweek:
   - https://plink.anyfeeder.com/weixin/lifeweek
-  - https://wechat2rss.bestblogs.dev/feed/29d9e4b80072d04e39dc5a25735733853496390d.xml
 
 cn-renwu:
   - https://plink.anyfeeder.com/weixin/renwumag1980
   - https://decemberpei.cyou/rssbox/wechat-renwu.xml
-  - https://wechat2rss.bestblogs.dev/feed/ffd27daeb694ea7d39b113aa143deb3669d4a4a4.xml
 
 cn-planet:
   - https://decemberpei.cyou/rssbox/wechat-xingqiuyanjiusuo.xml
-  - https://wechat2rss.bestblogs.dev/feed/1626938486da8a55e24292d98188a33aa4a6050b.xml
 
 cn-earth:
   - https://plink.anyfeeder.com/weixin/diqiuzhishiju
-  - https://wechat2rss.bestblogs.dev/feed/c8500fccbf17324e8e865ef13e1fe972c946ee7c.xml
 
 cn-scientific:
   - https://decemberpei.cyou/rssbox/wechat-huanqiukexue.xml
-  - https://wechat2rss.bestblogs.dev/feed/8cbe556234151dbfd436797112383282f3fd3b1c.xml
 
 cn-guokr:
   - https://plink.anyfeeder.com/weixin/Guokr42
   - https://rsshub.bestblogs.dev/guokr/scientific
-  - https://wechat2rss.bestblogs.dev/feed/f6110e1e1dd6986dacc3aa77cc3ea15dbe00ebdc.xml
 
 cn-intellectual:
   - https://plink.anyfeeder.com/weixin/The-Intellectual
-  - https://wechat2rss.bestblogs.dev/feed/e32f65752d69e5ddab37891db2849a93bde4447b.xml
-
-cn-positive:
-  - https://plink.anyfeeder.com/weixin/zmconnect
-  - https://decemberpei.cyou/rssbox/wechat-zmconnect.xml
-  - https://rsshub.bestblogs.dev/xiaoyuzhou/podcast/61a3847fc9d6793ec50e0e65
