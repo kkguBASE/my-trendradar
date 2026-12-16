@@ -176,54 +176,43 @@ creator-matt-shumer:
 
 cn-zhiwei:
   - https://rsshub.bestblogs.dev/sohu/mp/120810994
-  - https://rsshub.app/sohu/mp/120810994
   - https://www.youtube.com/feeds/videos.xml?channel_id=UChB7toFAFQx_t5CkiBr1zEA
 
 cn-vista:
   - https://plink.anyfeeder.com/weixin/vistaweek
   - https://plink.anyfeeder.com/weixin/vistaweek?format=rss
-  - https://rsshub.bestblogs.dev/weixin/vistaweek
 
 cn-latepost:
   - https://rsshub.bestblogs.dev/latepost
   - https://wechat2rss.bestblogs.dev/feed/c442206ec9957f3c52f2f40300ca532079538b31.xml
-  - https://rsshub.app/latepost
 
 cn-chaping:
   - https://wechat2rss.xlab.app/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml
-  - https://wechat2rss.bestblogs.dev/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml
   - https://wechat2rss.xlab.app/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml?format=rss
 
 cn-yuanchuan:
   - https://wechat2rss.bestblogs.dev/feed/fae262a71b2c0f867011d3c40e02bff3272d90df.xml
-  - https://wechat2rss.xlab.app/feed/fae262a71b2c0f867011d3c40e02bff3272d90df.xml
+  - https://wechat2rss.bestblogs.dev/feed/fae262a71b2c0f867011d3c40e02bff3272d90df.xml?format=rss
 
 cn-silicon:
   - https://wechat2rss.bestblogs.dev/feed/c62ceda9eed269d851802bdbc5f33c4fabbf7462.xml
-  - https://werss.bestblogs.dev/feeds/MP_WXS_3926568365.atom
+  - https://wechat2rss.bestblogs.dev/feed/c62ceda9eed269d851802bdbc5f33c4fabbf7462.xml?format=rss
 
 cn-geekpark:
   - https://wechat2rss.xlab.app/feed/1a5aec98e71c707c8ca092bc2c255b9d4bac477d.xml
   - https://wechat2rss.bestblogs.dev/feed/11ea7163fbea99e2ab9fa2812ac3d179574886cc.xml
-  - https://rsshub.app/geekpark/breakingnews
 
 cn-welle:
   - https://wechat2rss.bestblogs.dev/feed/4badc49b90ce718fb6f4b9e80393463916eaca77.xml
-  - https://wechat2rss.xlab.app/feed/4badc49b90ce718fb6f4b9e80393463916eaca77.xml
+  - https://wechat2rss.bestblogs.dev/feed/4badc49b90ce718fb6f4b9e80393463916eaca77.xml?format=rss
 
 cn-neweekly:
   - https://wechat2rss.bestblogs.dev/feed/caded2232a667e519168abd292ed0784d1442c69.xml
-  - https://wechat2rss.xlab.app/feed/caded2232a667e519168abd292ed0784d1442c69.xml
+  - https://wechat2rss.bestblogs.dev/feed/caded2232a667e519168abd292ed0784d1442c69.xml?format=rss
 
 cn-lifeweek:
   - https://plink.anyfeeder.com/weixin/lifeweek
   - https://wechat2rss.bestblogs.dev/feed/29d9e4b80072d04e39dc5a25735733853496390d.xml
-  - https://wechat2rss.xlab.app/feed/29d9e4b80072d04e39dc5a25735733853496390d.xml
-
-cn-positive:
-  - https://feed.xyzfm.space/ja6d3ben9lx4
-  - https://rsshub.bestblogs.dev/weibo/user/7682904574
-  - https://rsshub.app/weibo/user/7682904574
 
 cn-renwu:
   - https://plink.anyfeeder.com/weixin/renwumag1980
@@ -250,4 +239,8 @@ cn-guokr:
 cn-intellectual:
   - https://plink.anyfeeder.com/weixin/The-Intellectual
   - https://wechat2rss.bestblogs.dev/feed/e32f65752d69e5ddab37891db2849a93bde4447b.xml
-  - https://rsshub.app/zhishifenzi/depth
+
+cn-positive:
+  - https://plink.anyfeeder.com/weixin/zmconnect
+  - https://decemberpei.cyou/rssbox/wechat-zmconnect.xml
+  - https://rsshub.bestblogs.dev/xiaoyuzhou/podcast/61a3847fc9d6793ec50e0e65
