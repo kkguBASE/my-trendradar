@@ -1,4 +1,4 @@
-# 仅在原 RSS 请求或解析失败时使用，保留原订阅 ID 与信息员分类。
+# 普通源失败时切换备用源；重点厂商及开发工具每轮检查全部候选源。
 # 备用源可能是官方博客/更新日志，内容不等同于 X 动态。
 # 社区镜像每日采集官方页面，不保证实时。
 bing-kw_4bvfd1b:
@@ -44,3 +44,8 @@ qbitai:
 xinzhiyuan:
   - https://wechat2rss.bestblogs.dev/feed/e531a18b21c34cf787b83ab444eef659d7a980de.xml
   - https://rsshub.app/wechat/ce/567acc0e293075543d000001
+
+# Verified official release repositories, grouped under the existing Qoder channel.
+qoder:
+  - https://github.com/QoderAI/changelog-cli/releases.atom
+  - https://github.com/QoderAI/changelog-app/releases.atom

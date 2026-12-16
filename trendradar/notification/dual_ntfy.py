@@ -154,6 +154,12 @@ def dispatch(*, send, server_url, foreign_topic, foreign_token, report, rss,
                 if topic and items:
                     results.append(send_foreign_digest(server_url, topic, token, items))
                 continue
+            audited = ("deepseek", "Qwen", "kimi", "glm", "MiniMax", "Qoder", "OpenCode")
+            for name in audited:
+                selected = {k for k, v in items.items() if str(v.get("source", "")).casefold() == name.casefold()}
+                known = sum(k in channel["seen"] for k in selected)
+                pending_count = sum(str(v.get("source", "")).casefold() == name.casefold() for v in channel["items"].values())
+                print(f"[NTFY-AUDIT] {name} eligible={len(selected)} seen={known} new={len(selected)-known} pending_before={pending_count}")
             remember(channel, items, True)
             legacy.save(state)
             print("foreign queued:", len(channel["items"]), "paused:", channel["paused"])
@@ -220,6 +226,7 @@ def flush():
             if response.status_code != 200:
                 print(agent, "digest HTTP", response.status_code, "; queue retained")
                 break
+            print(f"[NTFY-AUDIT] {agent} sent source={label} articles={len(keys)} HTTP=200")
             for key in keys:
                 channel["items"].pop(key, None)
             legacy.save(state)

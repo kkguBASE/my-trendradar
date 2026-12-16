@@ -159,22 +159,27 @@ rss:
       name: deepseek
       url: https://fxtwitter.com/deepseek_ai/feed.xml
       enabled: true
+      max_age_days: 3
     - id: qwen
       name: Qwen
       url: https://fxtwitter.com/Alibaba_Qwen/feed.xml
       enabled: true
+      max_age_days: 3
     - id: kimi
       name: kimi
       url: https://fxtwitter.com/Kimi_Moonshot/feed.xml
       enabled: true
+      max_age_days: 3
     - id: glm
       name: glm
       url: https://fxtwitter.com/Zai_org/feed.xml
       enabled: true
+      max_age_days: 3
     - id: minimax
       name: MiniMax
       url: https://fxtwitter.com/MiniMax__AI/feed.xml
       enabled: true
+      max_age_days: 3
     - id: rss_1tt2lzu
       name: 奥特曼
       url: https://fxtwitter.com/sama/feed.xml
@@ -187,10 +192,12 @@ rss:
       name: OpenCode
       url: https://github.com/anomalyco/opencode/releases.atom
       enabled: true
+      max_age_days: 7
     - id: qoder
       name: Qoder
       url: https://github.com/QoderAI/changelog-zh_CN/releases.atom
       enabled: true
+      max_age_days: 7
     - id: arxiv-ai
       name: arXiv
       url: https://rss.arxiv.org/rss/cs.AI+cs.LG+cs.CL+cs.CV

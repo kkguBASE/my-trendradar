@@ -38,5 +38,24 @@ class RSSFallbackTest(unittest.TestCase):
         self.assertEqual(items, [])
         self.assertIsNotNone(error)
 
+    def test_targeted_source_checks_backup_even_if_primary_succeeds(self):
+        self.feed.id = "kimi"
+        self.fetcher.fallbacks = {"kimi": ["https://example.test/backup"]}
+        fresh = Mock(title="New", url="https://example.test/fresh",
+                     guid="2", published_at="", summary="", author="")
+        with patch.object(self.fetcher, "_fetch_url", side_effect=[[self.parsed], [self.parsed, fresh]]) as get:
+            items, error = self.fetcher.fetch_feed(self.feed)
+        self.assertIsNone(error)
+        self.assertEqual(get.call_count, 2)
+        self.assertEqual({i.url for i in items}, {self.parsed.url, fresh.url})
+
+    def test_targeted_source_keeps_success_if_other_candidate_fails(self):
+        self.feed.id = "qoder"
+        self.fetcher.fallbacks = {"qoder": ["https://example.test/backup"]}
+        with patch.object(self.fetcher, "_fetch_url", side_effect=[[self.parsed], requests.HTTPError("503")]):
+            items, error = self.fetcher.fetch_feed(self.feed)
+        self.assertIsNone(error)
+        self.assertEqual(len(items), 1)
+
 if __name__ == "__main__":
     unittest.main()

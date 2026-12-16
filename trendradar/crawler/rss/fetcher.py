@@ -17,7 +17,7 @@ import requests
 
 from .parser import RSSParser
 from trendradar.storage.base import RSSItem, RSSData
-from trendradar.utils.time import get_configured_time, is_within_days, DEFAULT_TIMEZONE
+from trendradar.utils.time import get_configured_time, is_within_days, calculate_days_old, DEFAULT_TIMEZONE
 
 
 @dataclass
@@ -129,21 +129,49 @@ class RSSFetcher:
             (条目列表, 错误信息) 元组
         """
         try:
-            urls = [feed.url] + list(self.fallbacks.get(feed.id, []))
+            urls = list(dict.fromkeys([feed.url] + list(self.fallbacks.get(feed.id, []))))
+            # These sources have independent X/blog/release feeds. Check every
+            # candidate even if the first one returns non-empty but stale data.
+            inspect_all = feed.id in {"deepseek", "qwen", "kimi", "glm", "minimax", "qoder", "opencode"}
+            max_age = feed.max_age_days if feed.max_age_days is not None else self.default_max_age_days
             last_error = None
-            for index, url in enumerate(dict.fromkeys(urls)):
+            collected = {}
+            succeeded = False
+            for index, url in enumerate(urls):
                 try:
-                    parsed_items = self._fetch_url(url)
-                    if not parsed_items and index < len(urls) - 1:
+                    candidate = self._fetch_url(url)
+                    if not candidate and index < len(urls) - 1:
                         raise ValueError("empty feed; trying fallback")
+                    succeeded = True
                     if index:
                         print(f"[RSS] {feed.name}: 备用源 {index} 成功")
+                    if inspect_all:
+                        ages = [calculate_days_old(p.published_at, self.timezone) for p in candidate]
+                        dated = [age for age in ages if age is not None]
+                        eligible = sum(not self.freshness_enabled or is_within_days(p.published_at, max_age, self.timezone) for p in candidate)
+                        newest = f"{min(dated):.2f}d" if dated else "unknown"
+                        print(f"[RSS-AUDIT] {feed.name} candidate={index+1} fetched={len(candidate)} eligible={eligible} newest_age={newest} unknown_date={len(ages)-len(dated)}")
+                        for p in candidate:
+                            old = collected.get(p.url)
+                            if old is None or (p.published_at and not old.published_at):
+                                collected[p.url] = p
+                        continue
+                    parsed_items = candidate
                     break
                 except (requests.RequestException, ValueError) as exc:
                     last_error = exc
                     print(f"[RSS] {feed.name}: 候选源 {index + 1} 失败 ({type(exc).__name__})")
-            else:
+            if not succeeded:
                 raise last_error or ValueError("No RSS candidate")
+            if inspect_all:
+                parsed_items = list(collected.values())
+                # Keep fresh entries ahead of stale entries if a cap is configured.
+                parsed_items.sort(key=lambda p: (
+                    calculate_days_old(p.published_at, self.timezone)
+                    if calculate_days_old(p.published_at, self.timezone) is not None else float("inf")
+                ))
+                eligible = sum(not self.freshness_enabled or is_within_days(p.published_at, max_age, self.timezone) for p in parsed_items)
+                print(f"[RSS-AUDIT] {feed.name} merged={len(parsed_items)} eligible={eligible} old={len(parsed_items)-eligible} max_age_days={max_age}")
 
             # 限制条目数量（0=不限制）
             if feed.max_items > 0:
