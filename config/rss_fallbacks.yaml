@@ -3,40 +3,96 @@
 # 社区镜像每日采集官方页面，不保证实时。
 bing-kw_4bvfd1b:
   - https://openai.com/news/rss.xml
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_openai_main.xml
+  - https://rsshub.app/openai/news
+  - https://rsshub.rssforever.com/openai/news
+  - https://rsshub.pseudoyu.com/openai/news
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_openai_research.xml
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_openai_developer.xml
 chatgpt:
   - https://openai.com/products/release-notes/rss.xml
+  - https://rsshub.app/openai/chatgpt/release-notes
+  - https://rsshub.rssforever.com/openai/chatgpt/release-notes
+  - https://rsshub.pseudoyu.com/openai/chatgpt/release-notes
+  - https://rsshub.qjai.org/openai/chatgpt/release-notes
 claude:
   - https://claude.com/resources/articles/rss.xml
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_claude.xml
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_claude_changelog.xml
+  - https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/claude-blog.xml
+  - https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/claude-news.xml
+  - https://github.com/anthropics/claude-code/releases.atom
 anthropicai:
   - https://free-llm-intel.aishort.top/feeds/llm-news-anthropic.xml
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml
+  - https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/anthropic-news.xml
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml
+  - https://rsshub.app/anthropic/news
+  - https://rsshub.rssforever.com/anthropic/news
+  - https://rsshub.pseudoyu.com/anthropic/news
 googleai:
   - https://blog.google/technology/ai/rss/
+  - https://deepmind.google/blog/rss.xml
+  - https://cloudblog.withgoogle.com/products/ai-machine-learning/rss/
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_google_ai.xml
+  - https://rsshub.app/google/research
+  - https://rsshub.rssforever.com/google/research
+  - https://rsshub.pseudoyu.com/google/research
 huggingface:
   - https://huggingface.co/blog/feed.xml
+  - https://rsshub.app/huggingface/blog
+  - https://rsshub.rssforever.com/huggingface/blog
+  - https://rsshub.pseudoyu.com/huggingface/blog
+  - https://rsshub.app/huggingface/blog-zh
 deepseek:
   - https://free-llm-intel.aishort.top/feeds/llm-news-deepseek.xml
   - https://rsshub.app/deepseek/news
   - https://rsshub.qjai.org/deepseek/news
+  - https://github.com/deepseek-ai/DeepSeek-V3/releases.atom
+  - https://rsshub.app/deepseek/changelog
+  - https://rsshub.rssforever.com/deepseek/changelog
+  - https://rsshub.pseudoyu.com/deepseek/changelog
+  - https://rsshub.rssforever.com/deepseek/news
+  - https://rsshub.pseudoyu.com/deepseek/news
 qwen:
   - https://free-llm-intel.aishort.top/feeds/llm-news-aliyun_qwen.xml
   - https://rsshub.app/qwen/blog
   - https://rsshub.qjai.org/qwen/blog
+  - https://rsshub.rssforever.com/qwen/blog
+  - https://rsshub.pseudoyu.com/qwen/blog
+  - https://rsshub.bestblogs.dev/qwen/blog
+  - https://rsshub.app/qwen/blog/en
 kimi:
   - https://free-llm-intel.aishort.top/feeds/llm-news-moonshot_kimi.xml
   - https://rsshub.app/kimi/blog
   - https://wechat2rss.bestblogs.dev/feed/c5c43d4bc17bae656763859ed0903bb6314ec6fe.xml
+  - https://github.com/MoonshotAI/kimi-cli/releases.atom
+  - https://rsshub.rssforever.com/kimi/blog
+  - https://rsshub.pseudoyu.com/kimi/blog
+  - https://rsshub.bestblogs.dev/kimi/blog
 glm:
   - https://free-llm-intel.aishort.top/feeds/llm-news-zhipu_glm.xml
   - https://rsshub.app/zhipuai/news
   - https://docs.z.ai/release-notes/new-released/rss.xml
+  - https://rsshub.qjai.org/zhipuai/news
+  - https://rsshub.rssforever.com/zhipuai/news
+  - https://rsshub.pseudoyu.com/zhipuai/news
 minimax:
   - https://free-llm-intel.aishort.top/feeds/llm-news-minimax.xml
   - https://rsshub.app/minimax/news
   - https://rsshub.app/minimax/blog
   - https://wechat2rss.bestblogs.dev/feed/00306b171f754d463b28cf83f3ba086ad009b430.xml
+  - https://rsshub.rssforever.com/minimax/news
+  - https://rsshub.pseudoyu.com/minimax/news
+  - https://rsshub.bestblogs.dev/minimax/blog
 # Sam Altman's personal blog is not his X timeline.
 rss_1tt2lzu:
   - https://blog.samaltman.com/posts.atom
+  - https://rsshub.app/twitter/user/sama
+  - https://rsshub.rssforever.com/twitter/user/sama
+  - https://rsshub.pseudoyu.com/twitter/user/sama
+  - https://nitter.mie.foundation/sama/rss
 tibo:
   - https://nitter.mie.foundation/thsottiaux/rss
   # Unofficial Bluesky mirrors; availability and recency are not guaranteed.
@@ -44,17 +100,31 @@ tibo:
   - https://bsky.app/profile/thsottiaux-mirr.selfhosted.social/rss
   - https://fxtwitter.com/thsottiaux/feed.atom
   - https://nitter.rdrama.net/thsottiaux/rss
+  - https://rsshub.app/twitter/user/thsottiaux
+  - https://rsshub.rssforever.com/twitter/user/thsottiaux
+  - https://rsshub.pseudoyu.com/twitter/user/thsottiaux
 arxiv-ai:
   - https://export.arxiv.org/rss/cs.AI+cs.LG+cs.CL+cs.CV
+  - https://rss.arxiv.org/atom/cs.AI+cs.LG+cs.CL+cs.CV
+  - https://export.arxiv.org/api/query?search_query=cat%3Acs.AI%20OR%20cat%3Acs.LG%20OR%20cat%3Acs.CL%20OR%20cat%3Acs.CV&sortBy=submittedDate&sortOrder=descending&max_results=50
 jiqizhixin:
   - https://wechat2rss.bestblogs.dev/feed/8d97af31b0de9e48da74558af128a4673d78c9a3.xml
   - https://rsshub.app/wechat/ce/5b0cc833f3a2e44bb474843d
+  - https://decemberpei.cyou/rssbox/wechat-jiqizhixin.xml
+  - https://rsshub.rssforever.com/wechat/ce/5b0cc833f3a2e44bb474843d
+  - https://rsshub.pseudoyu.com/wechat/ce/5b0cc833f3a2e44bb474843d
 qbitai:
   - https://wechat2rss.xlab.app/feed/7131b577c61365cb47e81000738c10d872685908.xml
   - https://rsshub.app/wechat/ce/599d7c52f2145121d1aa4698
+  - https://decemberpei.cyou/rssbox/wechat-liangziwei.xml
+  - https://rsshub.rssforever.com/wechat/ce/599d7c52f2145121d1aa4698
+  - https://rsshub.pseudoyu.com/wechat/ce/599d7c52f2145121d1aa4698
 xinzhiyuan:
   - https://wechat2rss.bestblogs.dev/feed/e531a18b21c34cf787b83ab444eef659d7a980de.xml
   - https://rsshub.app/wechat/ce/567acc0e293075543d000001
+  - https://decemberpei.cyou/rssbox/wechat-xinzhiyuan.xml
+  - https://rsshub.rssforever.com/wechat/ce/567acc0e293075543d000001
+  - https://rsshub.pseudoyu.com/wechat/ce/567acc0e293075543d000001
 
 # Verified official release repositories, grouped under the existing Qoder channel.
 qoder:
@@ -66,3 +136,16 @@ qoder:
 opencode:
   - https://github.com/anomalyco/opencode/tags.atom
   - https://rsshub.app/github/release/anomalyco/opencode
+  - https://opencode.ai/changelog.xml
+  - https://github.com/anomalyco/opencode/releases.atom?format=atom
+
+hacker-news:
+  - https://news.ycombinator.com/rss
+  - https://hnrss.kakwalab.ovh/frontpage
+  - https://hnrss.org/frontpage.atom
+  - https://hnrss.org/frontpage.jsonfeed
+
+ruanyifeng:
+  - https://www.ruanyifeng.com/blog/atom.xml
+  - https://feeds.feedburner.com/ruanyifeng
+  - https://ruanyifeng.com/blog/atom.xml
