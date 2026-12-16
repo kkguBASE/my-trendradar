@@ -113,7 +113,7 @@ rss:
   freshness_filter:
     enabled: true # 是否启用新鲜度过滤（true=启用, false=关闭）
 
-    max_age_days: 1
+    max_age_days: 3
       # 最大文章年龄（天）
       # - 正整数：只推送 N 天内的文章
       # - 0：禁用过滤，推送所有文章
@@ -134,7 +134,7 @@ rss:
       name: openai
       url: https://fxtwitter.com/OpenAI/feed.xml
       enabled: true
-      max_age_days: 2
+      max_age_days: 3
     - id: chatgpt
       name: chatgpt
       url: https://fxtwitter.com/ChatGPT/feed.xml
@@ -192,12 +192,12 @@ rss:
       name: OpenCode
       url: https://github.com/anomalyco/opencode/releases.atom
       enabled: true
-      max_age_days: 7
+      max_age_days: 3
     - id: qoder
       name: Qoder
       url: https://github.com/QoderAI/changelog-zh_CN/releases.atom
       enabled: true
-      max_age_days: 7
+      max_age_days: 3
     - id: arxiv-ai
       name: arXiv
       url: https://rss.arxiv.org/rss/cs.AI+cs.LG+cs.CL+cs.CV
