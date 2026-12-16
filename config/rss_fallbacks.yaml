@@ -33,3 +33,14 @@ tibo:
   - https://bsky.app/profile/thsottiaux-mirr.selfhosted.social/rss
   - https://fxtwitter.com/thsottiaux/feed.atom
   - https://nitter.rdrama.net/thsottiaux/rss
+arxiv-ai:
+  - https://export.arxiv.org/rss/cs.AI+cs.LG+cs.CL+cs.CV
+jiqizhixin:
+  - https://wechat2rss.bestblogs.dev/feed/8d97af31b0de9e48da74558af128a4673d78c9a3.xml
+  - https://rsshub.app/wechat/ce/5b0cc833f3a2e44bb474843d
+qbitai:
+  - https://wechat2rss.xlab.app/feed/7131b577c61365cb47e81000738c10d872685908.xml
+  - https://rsshub.app/wechat/ce/599d7c52f2145121d1aa4698
+xinzhiyuan:
+  - https://wechat2rss.bestblogs.dev/feed/e531a18b21c34cf787b83ab444eef659d7a980de.xml
+  - https://rsshub.app/wechat/ce/567acc0e293075543d000001
