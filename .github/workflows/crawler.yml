@@ -44,6 +44,8 @@ on:
       - master
     paths:
       - '.github/workflows/crawler.yml'
+      - 'config/rss_fallbacks.yaml'
+      - 'trendradar/crawler/rss/fetcher.py'
 
   workflow_dispatch:
     inputs:

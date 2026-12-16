@@ -1,0 +1,28 @@
+# 仅在原 RSS 请求或解析失败时使用，保留原订阅 ID 与信息员分类。
+# 备用源可能是官方博客/更新日志，内容不等同于 X 动态。
+# 社区镜像每日采集官方页面，不保证实时。
+bing-kw_4bvfd1b:
+  - https://openai.com/news/rss.xml
+chatgpt:
+  - https://openai.com/products/release-notes/rss.xml
+claude:
+  - https://claude.com/resources/articles/rss.xml
+anthropicai:
+  - https://free-llm-intel.aishort.top/feeds/llm-news-anthropic.xml
+googleai:
+  - https://blog.google/technology/ai/rss/
+huggingface:
+  - https://huggingface.co/blog/feed.xml
+deepseek:
+  - https://free-llm-intel.aishort.top/feeds/llm-news-deepseek.xml
+qwen:
+  - https://free-llm-intel.aishort.top/feeds/llm-news-aliyun_qwen.xml
+kimi:
+  - https://free-llm-intel.aishort.top/feeds/llm-news-moonshot_kimi.xml
+glm:
+  - https://free-llm-intel.aishort.top/feeds/llm-news-zhipu_glm.xml
+minimax:
+  - https://free-llm-intel.aishort.top/feeds/llm-news-minimax.xml
+tibo:
+  - https://fxtwitter.com/thsottiaux/feed.atom
+  - https://nitter.rdrama.net/thsottiaux/rss
