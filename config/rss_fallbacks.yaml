@@ -102,3 +102,109 @@ ruanyifeng:
   - https://www.ruanyifeng.com/blog/atom.xml
   - https://feeds.feedburner.com/ruanyifeng
   - https://ruanyifeng.com/blog/atom.xml
+
+# Candidate author feeds: probe on branch only; prune before release.
+
+creator-simon-willison:
+  - https://simonwillison.net/atom/everything/
+  - https://simonwillison.net/atom/entries/
+  - https://simonwillison.net/atom/links/
+  - https://bsky.app/profile/simonwillison.net/rss
+  - https://fxtwitter.com/simonw/feed.xml
+
+creator-louis-bouchard:
+  - https://www.louisbouchard.ai/rss/
+  - https://louisbouchard.substack.com/feed
+  - https://whats-ai.medium.com/feed
+  - https://medium.com/feed/@whats-ai
+  - https://www.youtube.com/feeds/videos.xml?channel_id=UCUzGQrN-lyyc0BWTYoJM_Sg
+  - https://fxtwitter.com/Whats_AI/feed.xml
+
+creator-paul-iusztin:
+  - https://www.decodingai.com/feed
+  - https://decodingml.substack.com/feed
+  - https://decodingai.substack.com/feed
+  - https://www.decodingai.com/feed?format=rss
+  - https://fxtwitter.com/pauliusztin/feed.xml
+
+creator-elvis-saravia:
+  - https://nlp.elvissaravia.com/feed
+  - https://dairai.substack.com/feed
+  - https://elvissaravia.substack.com/feed
+  - https://elvissaravia.com/feed/
+  - https://fxtwitter.com/omarsar0/feed.xml
+
+creator-nathan-lambert:
+  - https://www.interconnects.ai/feed
+  - https://interconnects.substack.com/feed
+  - https://www.natolambert.com/feed.xml
+  - https://fxtwitter.com/natolambert/feed.xml
+  - https://bsky.app/profile/natolambert.bsky.social/rss
+
+creator-sebastian-raschka:
+  - https://magazine.sebastianraschka.com/feed
+  - https://sebastianraschka.substack.com/feed
+  - https://sebastianraschka.com/rss_feed.xml
+  - https://fxtwitter.com/rasbt/feed.xml
+  - https://bsky.app/profile/rasbt.bsky.social/rss
+
+creator-swyx:
+  - https://www.latent.space/feed
+  - https://swyx.substack.com/feed
+  - https://swyx.io/rss.xml
+  - https://www.swyx.io/rss.xml
+  - https://fxtwitter.com/swyx/feed.xml
+
+creator-jack-clark:
+  - https://importai.substack.com/feed
+  - https://jack-clark.net/feed/
+  - https://importai.net/feed
+  - https://fxtwitter.com/jackclarkSF/feed.xml
+
+creator-andrew-ng:
+  - https://www.deeplearning.ai/the-batch/feed/
+  - https://rsshub.bestblogs.dev/deeplearning/the-batch
+  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_the_batch.xml
+  - https://rsshub.app/deeplearning/the-batch
+  - https://fxtwitter.com/AndrewYNg/feed.xml
+
+creator-alex-xu:
+  - https://blog.bytebytego.com/feed
+  - https://bytebytego.substack.com/feed
+  - https://bytebytego.com/guides/rss.xml
+  - https://fxtwitter.com/alexxubyte/feed.xml
+  - https://fxtwitter.com/bytebytego/feed.xml
+
+creator-armin-ronacher:
+  - https://lucumr.pocoo.org/feed.atom
+  - https://lucumr.pocoo.org/feed.xml
+  - https://lucumr.pocoo.org/feed/
+  - https://fxtwitter.com/mitsuhiko/feed.xml
+  - https://bsky.app/profile/mitsuhiko.bsky.social/rss
+
+creator-sean-goedecke:
+  - https://www.seangoedecke.com/rss.xml
+  - https://seangoedecke.com/rss.xml
+  - https://www.seangoedecke.com/feed.xml
+  - https://www.seangoedecke.com/atom.xml
+  - https://fxtwitter.com/seangoedecke/feed.xml
+
+creator-gergely-orosz:
+  - https://newsletter.pragmaticengineer.com/feed
+  - https://pragmaticengineer.substack.com/feed
+  - https://blog.pragmaticengineer.com/rss/
+  - https://fxtwitter.com/GergelyOrosz/feed.xml
+  - https://bsky.app/profile/gergely.pragmaticengineer.com/rss
+
+creator-ethan-mollick:
+  - https://www.oneusefulthing.org/feed
+  - https://oneusefulthing.substack.com/feed
+  - https://fxtwitter.com/emollick/feed.xml
+  - https://bsky.app/profile/emollick.bsky.social/rss
+
+creator-matt-shumer:
+  - https://somethingbig.ai/feed.xml
+  - https://shumer.dev/feed.xml
+  - https://mattshumer.substack.com/feed
+  - https://fxtwitter.com/mattshumer_/feed.xml
+  - https://somethingbig.ai/rss.xml
