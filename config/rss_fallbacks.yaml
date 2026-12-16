@@ -175,99 +175,79 @@ creator-matt-shumer:
 # Domestic candidate feeds for cloud testing only.
 
 cn-zhiwei:
-  - https://plink.anyfeeder.com/weixin/BusinessAlert
-  - https://decemberpei.cyou/rssbox/wechat-zhiwei.xml
-  - https://decemberpei.cyou/rssbox/wechat-businessalert.xml
+  - https://rsshub.bestblogs.dev/sohu/mp/120810994
+  - https://rsshub.app/sohu/mp/120810994
+  - https://www.youtube.com/feeds/videos.xml?channel_id=UChB7toFAFQx_t5CkiBr1zEA
 
 cn-vista:
   - https://plink.anyfeeder.com/weixin/vistaweek
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/b2e4b1def825ddb0d3d4b1c43d0eb54b.xml
-  - https://decemberpei.cyou/rssbox/wechat-vistaweek.xml
+  - https://plink.anyfeeder.com/weixin/vistaweek?format=rss
+  - https://rsshub.bestblogs.dev/weixin/vistaweek
 
 cn-latepost:
   - https://rsshub.bestblogs.dev/latepost
-  - https://plink.anyfeeder.com/weixin/postlate
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/0b3a019a05027a051a484e6efe33831c.xml
-  - https://freerss.qnmlgb.tech/wsmp/5de4df49497ff42db42a4893.xml
-  - https://freerss.qnmlgb.tech/wsmp/5cb33c39497ff44d7c17fe23.xml
+  - https://wechat2rss.bestblogs.dev/feed/c442206ec9957f3c52f2f40300ca532079538b31.xml
+  - https://rsshub.app/latepost
 
 cn-chaping:
   - https://wechat2rss.xlab.app/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml
-  - https://plink.anyfeeder.com/weixin/chaping321
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/4c12f5f506fc8097f435654abfbc2ee3.xml
-  - https://freerss.qnmlgb.tech/wsmp/5b572b1f58e5c4583338d32d.xml
-  - https://rsshub.bestblogs.dev/chaping
+  - https://wechat2rss.bestblogs.dev/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml
+  - https://wechat2rss.xlab.app/feed/8d839de8dd3290a1f1be7a94423cccb30c1b087d.xml?format=rss
 
 cn-yuanchuan:
-  - https://freerss.qnmlgb.tech/wsmp/5f3ffa6b497ff41788bf8b77.xml
-  - https://freerss.qnmlgb.tech/wsmp/5e800849497ff439859683d5.xml
-  - https://decemberpei.cyou/rssbox/wechat-yuanchuan.xml
+  - https://wechat2rss.bestblogs.dev/feed/fae262a71b2c0f867011d3c40e02bff3272d90df.xml
+  - https://wechat2rss.xlab.app/feed/fae262a71b2c0f867011d3c40e02bff3272d90df.xml
 
 cn-silicon:
-  - https://freerss.qnmlgb.tech/wsmp/5b8b5771244d4e63c513c6f0.xml
-  - https://www.pingwest.com/feed
-  - https://decemberpei.cyou/rssbox/wechat-guixingren.xml
+  - https://wechat2rss.bestblogs.dev/feed/c62ceda9eed269d851802bdbc5f33c4fabbf7462.xml
+  - https://werss.bestblogs.dev/feeds/MP_WXS_3926568365.atom
 
 cn-geekpark:
-  - https://www.geekpark.net/rss
   - https://wechat2rss.xlab.app/feed/1a5aec98e71c707c8ca092bc2c255b9d4bac477d.xml
-  - https://plink.anyfeeder.com/weixin/geekpark
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/c1c64a8697aa4dd314ed970c20b1221c.xml
-  - https://rsshub.bestblogs.dev/geekpark/breakingnews
-  - https://freerss.qnmlgb.tech/wsmp/5b599c5758e5c4583338e6c0.xml
+  - https://wechat2rss.bestblogs.dev/feed/11ea7163fbea99e2ab9fa2812ac3d179574886cc.xml
+  - https://rsshub.app/geekpark/breakingnews
 
 cn-welle:
-  - https://plink.anyfeeder.com/weixin/WelleStudio163
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/5f12bd9988495ef70113c0b00fce34cb.xml
-  - https://freerss.qnmlgb.tech/wsmp/5d2158be497ff41b81880c46.xml
+  - https://wechat2rss.bestblogs.dev/feed/4badc49b90ce718fb6f4b9e80393463916eaca77.xml
+  - https://wechat2rss.xlab.app/feed/4badc49b90ce718fb6f4b9e80393463916eaca77.xml
 
 cn-neweekly:
-  - https://plink.anyfeeder.com/weixin/new-weekly
-  - https://freerss.qnmlgb.tech/wsmp/5b575edb58e5c4583338e06a.xml
-  - https://www.neweekly.com.cn/rss
-  - https://decemberpei.cyou/rssbox/wechat-newweekly.xml
+  - https://wechat2rss.bestblogs.dev/feed/caded2232a667e519168abd292ed0784d1442c69.xml
+  - https://wechat2rss.xlab.app/feed/caded2232a667e519168abd292ed0784d1442c69.xml
 
 cn-lifeweek:
   - https://plink.anyfeeder.com/weixin/lifeweek
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/ca7f24c09216e9144dc0b1e678a61048.xml
-  - https://freerss.qnmlgb.tech/wsmp/5b5bf844a4c9fc6dad60c311.xml
-  - https://rsshub.bestblogs.dev/lifeweek
+  - https://wechat2rss.bestblogs.dev/feed/29d9e4b80072d04e39dc5a25735733853496390d.xml
+  - https://wechat2rss.xlab.app/feed/29d9e4b80072d04e39dc5a25735733853496390d.xml
 
 cn-positive:
-  - https://decemberpei.cyou/rssbox/wechat-zhengmianlianjie.xml
-  - https://plink.anyfeeder.com/weixin/zhengmianlianjie
+  - https://feed.xyzfm.space/ja6d3ben9lx4
+  - https://rsshub.bestblogs.dev/weibo/user/7682904574
+  - https://rsshub.app/weibo/user/7682904574
 
 cn-renwu:
   - https://plink.anyfeeder.com/weixin/renwumag1980
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/93d11af1b03ad031fd78cf9c91231cea.xml
   - https://decemberpei.cyou/rssbox/wechat-renwu.xml
+  - https://wechat2rss.bestblogs.dev/feed/ffd27daeb694ea7d39b113aa143deb3669d4a4a4.xml
 
 cn-planet:
-  - https://plink.anyfeeder.com/weixin/xingqiuyanjiusuo
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/c6857c67e5d8297273f669423f8077d8.xml
   - https://decemberpei.cyou/rssbox/wechat-xingqiuyanjiusuo.xml
+  - https://wechat2rss.bestblogs.dev/feed/1626938486da8a55e24292d98188a33aa4a6050b.xml
 
 cn-earth:
   - https://plink.anyfeeder.com/weixin/diqiuzhishiju
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/62e6ba29982fd783855ed076f7bfee86.xml
-  - https://freerss.qnmlgb.tech/wsmp/5b657727244d4e6f2a33d959.xml
+  - https://wechat2rss.bestblogs.dev/feed/c8500fccbf17324e8e865ef13e1fe972c946ee7c.xml
 
 cn-scientific:
-  - https://plink.anyfeeder.com/weixin/huanqiukexue
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/790d938159700ea4c8aea04a875378b3.xml
-  - https://www.huanqiukexue.com/feed
   - https://decemberpei.cyou/rssbox/wechat-huanqiukexue.xml
+  - https://wechat2rss.bestblogs.dev/feed/8cbe556234151dbfd436797112383282f3fd3b1c.xml
 
 cn-guokr:
   - https://plink.anyfeeder.com/weixin/Guokr42
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/f4681c7ac0e0476c4d82cd4a085f2fa2.xml
-  - https://freerss.qnmlgb.tech/wsmp/5b575dac58e5c4583338daaf.xml
   - https://rsshub.bestblogs.dev/guokr/scientific
-  - https://www.guokr.com/rss/
+  - https://wechat2rss.bestblogs.dev/feed/f6110e1e1dd6986dacc3aa77cc3ea15dbe00ebdc.xml
 
 cn-intellectual:
   - https://plink.anyfeeder.com/weixin/The-Intellectual
-  - https://gitee.com/pachong1/thersshub/raw/master/rss/f5b3fff66330d4dbf66db79928947dd1.xml
-  - https://freerss.qnmlgb.tech/wsmp/5b9b50bf244d4e5392d14ce1.xml
-  - https://rsshub.bestblogs.dev/zhishifenzi/depth
-  - https://rsshub.bestblogs.dev/zhishifenzi/news/ai
+  - https://wechat2rss.bestblogs.dev/feed/e32f65752d69e5ddab37891db2849a93bde4447b.xml
+  - https://rsshub.app/zhishifenzi/depth
