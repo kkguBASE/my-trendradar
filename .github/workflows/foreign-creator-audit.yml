@@ -1,0 +1,90 @@
+name: Audit 27 foreign creator feeds (no notifications)
+on:
+  push:
+    branches: [feature/foreign-creator-audit-27]
+    paths: ['.github/workflows/foreign-creator-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install requests feedparser
+      - name: Probe RSS endpoints and recent dated entries
+        run: |
+          python - <<'PY'
+          import json, re, unicodedata
+          from datetime import datetime, timezone, timedelta
+          from urllib.parse import urlsplit
+          from concurrent.futures import ThreadPoolExecutor
+          import requests, feedparser
+          from trendradar.crawler.rss.parser import RSSParser
+          now = datetime.now(timezone.utc)
+          def yt(c):
+              return [f'https://www.youtube.com/feeds/videos.xml?channel_id={c}',f'https://rsshub.bestblogs.dev/youtube/channel/{c}',f'https://invidious.tiekoetter.com/feed/channel/{c}']
+          def sub(url, slug=None):
+              return [url] + ([f'https://rsshub.bestblogs.dev/substack/subscribe/{slug}',f'https://{slug}.substack.com/feed'] if slug else [])
+          def social(u):
+              return [f'https://fxtwitter.com/{u}/feed.xml',f'https://teapawt.org/{u}/rss',f'https://rsshub.bestblogs.dev/twitter/user/{u}']
+          sources={
+            'jeff-delaney':yt('UCsBjURrPoezykLs9EqgamOA')+['https://fireship.io/index.xml'],
+            'franco-fernando':sub('https://newsletter.francofernando.com/feed','francofernando')+['https://www.francofernando.com/feed.xml','https://www.francofernando.com/rss.xml'],
+            'neo-kim':sub('https://newsletter.systemdesign.one/feed','systemdesign')+['https://systemdesign.one/index.xml','https://systemdesign.one/feed/'],
+            'luca-rossi':sub('https://refactoring.fm/feed','refactoring')+['https://www.refactoring.club/feed','https://www.refactoring.club/rss'],
+            'gregor-ojstersek':sub('https://newsletter.eng-leadership.com/feed','engineering-leadership')+yt('UC9K6AFlEOWXnFHQKImIKOVA'),
+            'jesus-rodriguez':sub('https://thesequence.substack.com/feed','thesequence'),
+            'bycloud':yt('UCgfe2ooZD3VJPB6aJAnuQng'),
+            'pascal-biese':sub('https://www.llmwatch.com/feed','llmwatch'),
+            'two-minute-papers':yt('UCbfYPyITQ-7l4upoX8nvctg'),
+            'milan-jovanovic':['https://www.milanjovanovic.tech/blog/rss.xml','https://www.milanjovanovic.tech/rss.xml']+yt('UCC_dVe-RI-vgCZfls06mDZQ'),
+            'arjan-egges':yt('UCVhQ2NnY5Rskt6UjCUkJ_DA')+['https://arjancodes.com/blog/rss.xml','https://arjancodes.com/blog/feed.xml'],
+            'suraj-mishra':sub('https://javabulletin.substack.com/feed','javabulletin')+['https://medium.com/feed/@i-sammy','https://i-sammy.medium.com/feed'],
+            'michael-kennedy':['https://talkpython.fm/episodes/rss','https://pythonbytes.fm/episodes/rss','https://mkennedy.codes/index.xml','https://mkennedy.codes/feed.xml'],
+            'cole-medin':yt('UCMwVTLZIRRUyyVrkjDpn4pA')+social('ColeMedin'),
+            'sam-witteveen':yt('UC55ODQSvARtgSyc8ThfiepQ')+social('sam_witteveen'),
+            'ben-tossell':sub('https://www.bensbites.com/feed','bensbites')+social('bentossell'),
+            'dan-shipper':['https://every.to/chain-of-thought/rss','https://every.to/@danshipper/rss']+social('danshipper'),
+            'benjamin-marie':sub('https://kaitchup.substack.com/feed','kaitchup')+social('bnjmn_marie'),
+            'baoyu':['https://baoyu.io/feed.xml','https://s.baoyu.io/feed.xml','https://rsshub.bestblogs.dev/baoyu/blog']+social('dotey'),
+            'pieter-levels':['https://levels.io/rss/']+social('levelsio'),
+            'sebastian-roehl':['https://www.roehl.dev/rss.xml','https://www.roehl.dev/feed.xml']+social('SebastianRoehl'),
+            'arvid-kahl':['https://thebootstrappedfounder.com/feed/','https://feeds.transistor.fm/the-bootstrapped-founder']+social('arvidkahl'),
+            'greg-isenberg':['https://rss2.flightcast.com/ordbkg8yojpehffas7vr7qpc.xml']+yt('UCPjNBjflYl0-HQtUvOx0Ibw')+social('gregisenberg'),
+            'krish-naik':yt('UCNU_lfiiWBdtULKOw6X0Dig'),
+            'avi-chawla':['https://blog.dailydoseofds.com/feed','https://www.dailydoseofds.com/rss/','https://rsshub.bestblogs.dev/substack/subscribe/dailydoseofds']+social('_avichawla'),
+            'timothy-lee':sub('https://www.understandingai.org/feed','understandingai'),
+            'janelle-shane':['https://www.aiweirdness.com/rss/','https://www.aiweirdness.com/feed','https://bsky.app/profile/janelleshane.com/rss','https://wandering.shop/@janellecshane.rss'],
+          }
+          # A candidate URL is not considered approved until this report is reviewed.
+          def probe(job):
+              who,url=job
+              try:
+                  r=requests.get(url,timeout=(6,12),headers={'User-Agent':'TrendRadar/2.0 RSS Reader'})
+                  r.raise_for_status()
+                  items=RSSParser().parse(r.text,url)
+                  feed=feedparser.parse(r.content)
+                  if not items or not feed.entries:
+                      raise ValueError('empty or non RSS/Atom response')
+                  recent=[]
+                  for x in items:
+                      if not x.published_at or not x.url: continue
+                      try:
+                          d=datetime.fromisoformat(x.published_at.replace('Z','+00:00'))
+                          d=d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
+                      except ValueError: continue
+                      if not now-timedelta(days=90)<=d<=now+timedelta(hours=24): continue
+                      t=x.title.strip()
+                      if len(t)<12 or re.match(r'(?i)^(RT\s+@|re:\s*@|replying to|thanks\b|thank you\b|giveaway\b|sponsored\b|advertisement\b)',t): continue
+                      recent.append([d.date().isoformat(),t[:200],x.url,x.author or '',(x.summary or '')[:160]])
+                  return dict(who=who,url=url,final=r.url,status='OK',title=feed.feed.get('title',''),author=feed.feed.get('author',''),count=len(items),recent=recent[:30])
+              except Exception as e:
+                  return dict(who=who,url=url,status='FAIL',error=str(e)[:160])
+          with ThreadPoolExecutor(max_workers=10) as pool:
+              for result in pool.map(probe,[(w,u) for w,urls in sources.items() for u in dict.fromkeys(urls)]):
+                  print('AUDIT '+json.dumps(result,ensure_ascii=False),flush=True)
+          PY
