@@ -226,3 +226,141 @@ media-tldr-ai:
   - https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/tldr-ai.xml
 media-rundown-ai:
   - https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml
+
+
+# AUDIT ONLY: 30 prospective domestic knowledge channels; DO NOT MERGE these audit keys.
+# URLs are candidates from public directories; not yet validated, some lack two endpoints.
+# 科学网
+audit-cn-science:
+  - http://www.sciencenet.cn/xml/news-0.aspx?news=0
+  - http://www.sciencenet.cn/xml/blog.aspx?di=7
+
+# 原理
+audit-cn-principles:
+  - https://decemberpei.cyou/rssbox/wechat-yuanli.xml
+
+# BioArt
+audit-cn-bioart:
+  - https://decemberpei.cyou/rssbox/wechat-bioart.xml
+
+# 中国国家地理
+audit-cn-geography:
+  - https://decemberpei.cyou/rssbox/wechat-zhongguoguojiadili.xml
+  - https://plink.anyfeeder.com/weixin/dili360
+
+# 有趣的制造
+audit-cn-manufacturing:
+  - https://decemberpei.cyou/rssbox/wechat-youqudezhizao.xml
+
+# 丁香医生
+audit-cn-dxy:
+  - https://decemberpei.cyou/rssbox/wechat-dingxiangyisheng.xml
+  - https://plink.anyfeeder.com/weixin/DingXiangYiSheng
+
+# KnowYourself
+audit-cn-ky:
+  - https://decemberpei.cyou/rssbox/wechat-knowyourself.xml
+  - https://plink.anyfeeder.com/weixin/knowyourself2015
+
+# 心智工具箱
+audit-cn-mindtools:
+  - https://decemberpei.cyou/rssbox/wechat-xinzhigongjuxiang.xml
+
+# L先生说
+audit-cn-lxian:
+  - https://decemberpei.cyou/rssbox/wechat-lxianshengshuo.xml
+
+# 医学界
+audit-cn-medical:
+  - https://plink.anyfeeder.com/weixin/yixuejiezazhi
+
+# 国家人文历史
+audit-cn-national-history:
+  - https://decemberpei.cyou/rssbox/wechat-guojiarenwenlishi.xml
+  - https://plink.anyfeeder.com/weixin/gjrwls
+
+# 历史研习社
+audit-cn-history-study:
+  - https://plink.anyfeeder.com/weixin/mingqinghistory
+
+# 新京报书评周刊
+audit-cn-bookreview:
+  - https://decemberpei.cyou/rssbox/wechat-xinjingbaoshupingzhoukan.xml
+  - https://plink.anyfeeder.com/weixin/ibookreview
+
+# 单读
+audit-cn-dandu:
+  - https://plink.anyfeeder.com/weixin/dandureading
+
+# 虹膜
+audit-cn-iris:
+  - https://decemberpei.cyou/rssbox/wechat-hongmo.xml
+  - https://plink.anyfeeder.com/weixin/IrisMagazine
+
+# 饭统戴老板
+audit-cn-dai:
+  - https://decemberpei.cyou/rssbox/wechat-fantongdailaoban.xml
+  - https://plink.anyfeeder.com/weixin/worldofboss
+
+# 刘润
+audit-cn-liurun:
+  - https://decemberpei.cyou/rssbox/wechat-liurun.xml
+  - https://plink.anyfeeder.com/weixin/runliu-pub
+
+# 第一财经YiMagazine
+audit-cn-yimagazine:
+  - https://decemberpei.cyou/rssbox/wechat-diyicaijing.xml
+  - https://plink.anyfeeder.com/weixin/CBNweekly2008
+
+# 经济观察报
+audit-cn-eeo:
+  - https://feed.quanwenrss.com/feed/eeo-jingjiguanchabao.xml
+  - https://plink.anyfeeder.com/weixin/eeo-com-cn
+
+# 21世纪经济报道
+audit-cn-21jingji:
+  - https://plink.anyfeeder.com/weixin/jjbd21
+
+# 真实故事计划
+audit-cn-true-stories:
+  - https://decemberpei.cyou/rssbox/wechat-zhenshigushijihua.xml
+  - https://plink.anyfeeder.com/weixin/zhenshigushi1
+
+# 谷雨实验室
+audit-cn-guyu:
+  - https://decemberpei.cyou/rssbox/wechat-guyushiyanshi.xml
+
+# 南方人物周刊
+audit-cn-southern-people:
+  - https://decemberpei.cyou/rssbox/wechat-nanfangrenwuzhoukan.xml
+
+# 每日人物
+audit-cn-daily-people:
+  - https://decemberpei.cyou/rssbox/wechat-meirirenwu.xml
+
+# 有数DataVision
+audit-cn-datavision:
+  - https://decemberpei.cyou/rssbox/wechat-youshudatavision.xml
+
+# 国家统计局
+audit-cn-stats:
+  - https://www.stats.gov.cn/sj/zxfb/rss.xml
+  - https://rsshub.app/gov/stats/sj/zxfb
+
+# 中国法学网
+audit-cn-law:
+  - https://rsshub.app/cssn/iolaw/zxzp
+  - https://rsshub.bestblogs.dev/cssn/iolaw/zxzp
+
+# 理想生活实验室
+audit-cn-lifestyle:
+  - https://plink.anyfeeder.com/toodaylab
+
+# 摄影世界
+audit-cn-photo:
+  - https://feed.quanwenrss.com/feed/photoworld-latest.xml
+  - https://feed.quanwenrss.com/feed/photoworld-tutorials.xml
+
+# 中国科普博览
+audit-cn-cdstm:
+  - https://feed.quanwenrss.com/feed/cdstm-kxlyb.xml
