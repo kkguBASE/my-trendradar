@@ -389,39 +389,39 @@ rss:
       enabled: true
     - id: cn-geography
       name: "中国国家地理"
-      url: https://plink.anyfeeder.com/weixin/dili360
+      url: https://decemberpei.cyou/rssbox/wechat-zhongguoguojiadili.xml
       enabled: true
     - id: cn-dxy
       name: "丁香医生"
-      url: https://plink.anyfeeder.com/weixin/DingXiangYiSheng
+      url: https://decemberpei.cyou/rssbox/wechat-dingxiangyisheng.xml
       enabled: true
     - id: cn-ky
       name: "KnowYourself"
-      url: https://plink.anyfeeder.com/weixin/knowyourself2015
+      url: https://decemberpei.cyou/rssbox/wechat-knowyourself.xml
       enabled: true
     - id: cn-national-history
       name: "国家人文历史"
-      url: https://plink.anyfeeder.com/weixin/gjrwls
+      url: https://decemberpei.cyou/rssbox/wechat-guojiarenwenlishi.xml
       enabled: true
     - id: cn-bookreview
       name: "新京报书评周刊"
-      url: https://plink.anyfeeder.com/weixin/ibookreview
+      url: https://decemberpei.cyou/rssbox/wechat-xinjingbaoshupingzhoukan.xml
       enabled: true
     - id: cn-iris
       name: "虹膜"
-      url: https://plink.anyfeeder.com/weixin/IrisMagazine
+      url: https://decemberpei.cyou/rssbox/wechat-hongmo.xml
       enabled: true
     - id: cn-dai
       name: "饭统戴老板"
-      url: https://plink.anyfeeder.com/weixin/worldofboss
+      url: https://decemberpei.cyou/rssbox/wechat-fantongdailaoban.xml
       enabled: true
     - id: cn-liurun
       name: "刘润"
-      url: https://plink.anyfeeder.com/weixin/runliu-pub
+      url: https://decemberpei.cyou/rssbox/wechat-liurun.xml
       enabled: true
     - id: cn-yimagazine
       name: "第一财经YiMagazine"
-      url: https://plink.anyfeeder.com/weixin/CBNweekly2008
+      url: https://decemberpei.cyou/rssbox/wechat-diyicaijing.xml
       enabled: true
     - id: cn-eeo
       name: "经济观察报"
