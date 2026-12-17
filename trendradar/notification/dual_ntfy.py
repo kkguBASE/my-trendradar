@@ -1,6 +1,7 @@
 """Route ntfy reports to two independently pausable agents."""
 import os
 import time
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 import yaml
 import requests
@@ -187,6 +188,21 @@ def dispatch(*, send, server_url, foreign_topic, foreign_token, report, rss,
         results.append(ok)
     return any(results)
 
+def retry_delay(response):
+    """Honor ntfy's Retry-After (seconds or HTTP date); otherwise wait an hour."""
+    value = response.headers.get("Retry-After", "")
+    try:
+        return max(60, int(value))
+    except (TypeError, ValueError, OverflowError):
+        try:
+            return max(60, int(parsedate_to_datetime(value).timestamp() - time.time()) + 1)
+        except (TypeError, ValueError, OverflowError, AttributeError, OSError):
+            return 3600
+
+def warn_deferred(state, until):
+    count = sum(len(c["items"]) for c in state["channels"].values())
+    print(f"::warning title=ntfy delivery deferred::HTTP 429 rate limit; {count} queued articles retained; retry no earlier than UTC {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(until))}")
+
 def flush():
     if not legacy.enabled():
         return
@@ -198,7 +214,17 @@ def flush():
     }
     if endpoints["domestic"][0] and endpoints["domestic"][0] == endpoints["foreign"][0]:
         raise RuntimeError("Domestic and foreign ntfy topics must be different")
+    # Both topics share the same ntfy server and runner IP. Do not keep
+    # sending on a rate-limited server, even on the other topic.
+    until = state.get("ntfy_retry_not_before", 0)
+    if until > time.time():
+        warn_deferred(state, until)
+        return
+    if "ntfy_retry_not_before" in state:
+        state.pop("ntfy_retry_not_before")
+        legacy.save(state)
     failures = []
+    rate_limited = False
     for agent in AGENTS:
         channel = state["channels"][agent]
         topic, token = endpoints[agent]
@@ -222,6 +248,13 @@ def flush():
             except requests.RequestException:
                 print(agent, "digest network failure; queue retained")
                 break
+            if response.status_code == 429:
+                until = int(time.time()) + retry_delay(response) + 1
+                state["ntfy_retry_not_before"] = until
+                legacy.save(state)
+                warn_deferred(state, until)
+                rate_limited = True
+                break
             if response.status_code != 200:
                 print(agent, "digest HTTP", response.status_code, "; queue retained")
                 break
@@ -230,6 +263,8 @@ def flush():
                 channel["items"].pop(key, None)
             legacy.save(state)
             time.sleep(5)
+        if rate_limited:
+            break
         if channel["items"]:
             failures.append(agent)
     if failures:

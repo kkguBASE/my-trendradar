@@ -96,12 +96,39 @@ class DualAgentsTest(unittest.TestCase):
         dual.control("pause", "both")
         self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", 2)])
         dual.control("resume", "both")
-        with patch.object(dual.requests, "post", side_effect=[Mock(status_code=429), Mock(status_code=200)]), patch.object(dual.time, "sleep"):
+        with patch.object(dual.requests, "post", side_effect=[Mock(status_code=503), Mock(status_code=200)]), patch.object(dual.time, "sleep"):
             with self.assertRaises(RuntimeError):
                 dual.flush()
         channels = dual.load()["channels"]
         self.assertEqual(len(channels["foreign"]["items"]), 1)
         self.assertEqual(channels["domestic"]["items"], {})
+
+    def test_rate_limit_retains_queue_and_respects_retry_after_across_runs(self):
+        self.dispatch(hot=[item("微博", 1)], rss=[item("OpenAI", 2), item("Qwen", 3)])
+        limited = Mock(status_code=429, headers={"Retry-After": "120"})
+        with patch.object(dual.time, "time", return_value=1000), patch.object(dual.time, "sleep"), patch.object(dual.requests, "post", side_effect=[Mock(status_code=200), limited]) as post:
+            dual.flush()
+            self.assertEqual(post.call_count, 2)
+        saved = dual.load()
+        self.assertEqual(saved["ntfy_retry_not_before"], 1121)
+        self.assertEqual(len(saved["channels"]["foreign"]["items"]), 1)
+        self.assertEqual(len(saved["channels"]["domestic"]["items"]), 1)
+        with patch.object(dual.time, "time", return_value=1100), patch.object(dual.requests, "post") as post:
+            dual.initialize()
+            dual.flush()
+            post.assert_not_called()
+        with patch.object(dual.time, "time", return_value=1122), patch.object(dual.time, "sleep"), patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post:
+            dual.flush()
+            self.assertEqual(post.call_count, 2)
+            self.assertTrue(all("https://example.test/2" not in c.kwargs["json"]["message"] for c in post.call_args_list))
+        saved = dual.load()
+        self.assertNotIn("ntfy_retry_not_before", saved)
+        self.assertTrue(all(not c["items"] for c in saved["channels"].values()))
+
+    def test_rate_limit_default_and_http_date(self):
+        self.assertEqual(dual.retry_delay(Mock(headers={})), 3600)
+        with patch.object(dual.time, "time", return_value=0):
+            self.assertEqual(dual.retry_delay(Mock(headers={"Retry-After": "Thu, 01 Jan 1970 00:02:00 GMT"})), 121)
 
     def test_missing_domestic_topic_never_leaks_to_foreign(self):
         with patch.dict(os.environ, {"NTFY_DOMESTIC_TOPIC": ""}):

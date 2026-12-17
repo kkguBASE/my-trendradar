@@ -17,6 +17,7 @@ on:
       - '.github/workflows/ntfy-digest-test.yml'
   push:
     branches:
+      - master
       - feature/ntfy-pause-digest
       - feature/dual-ntfy-agents
       - feature/foreign-incremental
