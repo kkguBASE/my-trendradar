@@ -271,7 +271,39 @@ jobs:
           }
           (root / "request.json").write_text(json.dumps(payload))
           PY
-          gh api --method PUT "repos/${{ github.repository }}/contents/$DIGEST_FILE" --input "$RUNNER_TEMP/ntfy-digest/request.json" --silent
+          # A response can be truncated even after GitHub commits the write.
+          # Verify the encrypted blob before retrying; never overwrite a competing update.
+          root="$RUNNER_TEMP/ntfy-digest"
+          endpoint="repos/${{ github.repository }}/contents/$DIGEST_FILE"
+          original_sha=$(cat "$root/sha")
+          expected_sha=$(git hash-object "$root/state.enc")
+          for attempt in 1 2 3 4; do
+            if gh api --method PUT "$endpoint" --input "$root/request.json" --silent; then
+              echo "Encrypted ntfy queue saved."
+              exit 0
+            fi
+            echo "::warning::Queue save attempt $attempt failed; checking remote state before retry."
+            for check in 1 2 3; do
+              remote_sha=$(gh api -H "Accept: application/vnd.github.object+json" "$endpoint?ref=$DIGEST_BRANCH" --jq ".sha") || remote_sha=""
+              if [[ "$remote_sha" =~ ^[0-9a-f]{40}$ ]]; then
+                break
+              fi
+              sleep $((check * 3))
+            done
+            if [ "$remote_sha" = "$expected_sha" ]; then
+              echo "Encrypted ntfy queue verified; previous write succeeded despite response error."
+              exit 0
+            fi
+            if [ "$remote_sha" != "$original_sha" ]; then
+              echo "::error::Queue state changed or could not be verified; refusing unsafe overwrite."
+              exit 1
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              sleep $((5 * 2 ** (attempt - 1)))
+            fi
+          done
+          echo "::error::Encrypted ntfy queue could not be saved after four attempts."
+          exit 1
 
       # --------------------------------------------------------------------------------
       # ☁️ CLOUDFLARE PAGES DEPLOY / 部署到 Cloudflare Pages（可选）
