@@ -12,6 +12,31 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import List, Optional, Dict, Any
 from email.utils import parsedate_to_datetime
+from urllib.parse import urlsplit
+
+
+def is_sogou_wechat_link(url: str) -> bool:
+    """Identify temporary Sogou WeChat redirect/search links."""
+    try:
+        return urlsplit(url).hostname in {"weixin.sogou.com", "weixin.sogo.com"}
+    except (ValueError, TypeError):
+        return False
+
+
+def prefer_wechat_direct(url: str, candidates) -> str:
+    """Use a direct article URL only when explicitly present in the same item."""
+    if not is_sogou_wechat_link(url):
+        return url
+    for candidate in candidates:
+        if not isinstance(candidate, str):
+            continue
+        try:
+            parsed = urlsplit(candidate)
+            if parsed.scheme in {"http", "https"} and parsed.hostname == "mp.weixin.qq.com" and (parsed.path.startswith("/s/") or (parsed.path == "/s" and parsed.query)):
+                return candidate
+        except ValueError:
+            continue
+    return url
 
 try:
     import feedparser
@@ -127,6 +152,8 @@ class RSSParser:
         """解析单个 JSON Feed 条目"""
         url = item_data.get("url", "") or item_data.get("external_url", "")
 
+        url = prefer_wechat_direct(url, [item_data.get("external_url"), item_data.get("id")])
+
         title = item_data.get("title", "")
         if not title:
             content_text = item_data.get("content_text", "")
@@ -226,6 +253,9 @@ class RSSParser:
                     break
             if not url and links:
                 url = links[0].get("href", "")
+
+        url = prefer_wechat_direct(url, [link.get("href") for link in entry.get("links", [])
+                                       if link.get("rel") in (None, "alternate")] + [entry.get("id")])
 
         if not title:
             raw_summary = entry.get("summary") or entry.get("description", "")

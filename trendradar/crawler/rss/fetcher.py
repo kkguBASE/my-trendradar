@@ -15,7 +15,7 @@ from typing import List, Dict, Optional, Tuple
 
 import requests
 
-from .parser import RSSParser
+from .parser import RSSParser, is_sogou_wechat_link
 from trendradar.storage.base import RSSItem, RSSData
 from trendradar.utils.time import get_configured_time, is_within_days, calculate_days_old, DEFAULT_TIMEZONE
 
@@ -137,9 +137,23 @@ class RSSFetcher:
             last_error = None
             collected = {}
             succeeded = False
+            domestic = feed.id.startswith("cn-")
+            domestic_partial = {}
             for index, url in enumerate(urls):
                 try:
                     candidate = self._fetch_url(url)
+                    if domestic:
+                        valid = [item for item in candidate if isinstance(item.url, str) and item.url.startswith(("https://", "http://")) and not is_sogou_wechat_link(item.url)]
+                        rejected = len(candidate) - len(valid)
+                        if rejected:
+                            print(f"[RSS-LINK-AUDIT] {feed.name}: rejected={rejected} usable={len(valid)} candidate={index+1}")
+                            for item in valid:
+                                domestic_partial.setdefault(item.title, item)
+                            raise ValueError("candidate contains unusable article links; trying fallback")
+                        if domestic_partial and valid:
+                            # Prefer the clean candidate for overlapping article titles.
+                            domestic_partial.update({item.title: item for item in valid})
+                            candidate = list(domestic_partial.values())
                     if not candidate and index < len(urls) - 1:
                         raise ValueError("empty feed; trying fallback")
                     succeeded = True
@@ -161,6 +175,9 @@ class RSSFetcher:
                 except (requests.RequestException, ValueError) as exc:
                     last_error = exc
                     print(f"[RSS] {feed.name}: 候选源 {index + 1} 失败 ({type(exc).__name__})")
+            if domestic_partial and (not succeeded or not parsed_items):
+                parsed_items = list(domestic_partial.values())
+                succeeded = True
             if not succeeded:
                 raise last_error or ValueError("No RSS candidate")
             if inspect_all:

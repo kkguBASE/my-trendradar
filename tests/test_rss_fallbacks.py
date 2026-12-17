@@ -57,5 +57,39 @@ class RSSFallbackTest(unittest.TestCase):
         self.assertIsNone(error)
         self.assertEqual(len(items), 1)
 
+    def test_domestic_sogou_links_trigger_fallback(self):
+        self.feed.id = "cn-test"
+        self.fetcher.fallbacks = {"cn-test": ["https://example.test/backup"]}
+        bad = Mock(title="News", url="https://weixin.sogou.com/link?url=expired")
+        with patch.object(self.fetcher, "_fetch_url", side_effect=[[bad], [self.parsed]]) as get:
+            items, error = self.fetcher.fetch_feed(self.feed)
+        self.assertIsNone(error)
+        self.assertEqual([i.url for i in items], [self.parsed.url])
+        self.assertEqual(get.call_count, 2)
+
+    def test_domestic_mixed_feed_preserves_usable_items(self):
+        self.feed.id = "cn-test"
+        self.fetcher.fallbacks = {"cn-test": ["https://example.test/backup"]}
+        bad = Mock(title="Broken", url="https://weixin.sogou.com/link?url=expired")
+        with patch.object(self.fetcher, "_fetch_url", side_effect=[[bad, self.parsed], requests.HTTPError("503")]):
+            items, error = self.fetcher.fetch_feed(self.feed)
+        self.assertIsNone(error)
+        self.assertEqual([i.url for i in items], [self.parsed.url])
+
+    def test_domestic_only_broken_links_are_not_pushed(self):
+        self.feed.id = "cn-test"
+        self.fetcher.fallbacks = {}
+        bad = Mock(title="Broken", url="https://weixin.sogou.com/link?url=expired")
+        with patch.object(self.fetcher, "_fetch_url", return_value=[bad]):
+            items, error = self.fetcher.fetch_feed(self.feed)
+        self.assertEqual(items, [])
+        self.assertIsNotNone(error)
+
+    def test_parser_uses_explicit_direct_article_id(self):
+        from trendradar.crawler.rss.parser import RSSParser
+        entry = {"title": "News", "link": "https://weixin.sogou.com/link?url=expired",
+                 "id": "https://mp.weixin.qq.com/s/example"}
+        self.assertEqual(RSSParser()._parse_entry(entry).url, entry["id"])
+
 if __name__ == "__main__":
     unittest.main()

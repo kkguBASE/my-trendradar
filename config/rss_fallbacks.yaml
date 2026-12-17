@@ -174,12 +174,15 @@ cn-zhiwei:
   - https://www.youtube.com/feeds/videos.xml?channel_id=UChB7toFAFQx_t5CkiBr1zEA
 
 cn-latepost:
+  - https://decemberpei.cyou/rssbox/wechat-wandian.xml
   - https://rsshub.bestblogs.dev/latepost
 
 cn-geekpark:
+  - https://decemberpei.cyou/rssbox/wechat-jikegongyuan.xml
   - https://wechat2rss.xlab.app/feed/1a5aec98e71c707c8ca092bc2c255b9d4bac477d.xml
 
 cn-lifeweek:
+  - https://decemberpei.cyou/rssbox/wechat-sanlianshenghuozhoukan.xml
   - https://plink.anyfeeder.com/weixin/lifeweek
 
 cn-renwu:
@@ -190,12 +193,14 @@ cn-planet:
   - https://decemberpei.cyou/rssbox/wechat-xingqiuyanjiusuo.xml
 
 cn-earth:
+  - https://decemberpei.cyou/rssbox/wechat-diqiuzhishiju.xml
   - https://plink.anyfeeder.com/weixin/diqiuzhishiju
 
 cn-scientific:
   - https://decemberpei.cyou/rssbox/wechat-huanqiukexue.xml
 
 cn-guokr:
+  - https://decemberpei.cyou/rssbox/wechat-guoke.xml
   - https://plink.anyfeeder.com/weixin/Guokr42
   - https://rsshub.bestblogs.dev/guokr/scientific
 
@@ -260,3 +265,8 @@ cn-yimagazine:
 
 cn-eeo:
   - https://plink.anyfeeder.com/weixin/eeo-com-cn
+
+cn-chaping:
+  - https://decemberpei.cyou/rssbox/wechat-chaping.xml
+
+# New public-directory candidates above are not yet live link-verified; invalid items are rejected at runtime.
