@@ -23,7 +23,12 @@ jobs:
           from urllib.parse import urlsplit
           from concurrent.futures import ThreadPoolExecutor
           import requests, feedparser
-          from trendradar.crawler.rss.parser import RSSParser
+          import importlib.util, sys
+          spec=importlib.util.spec_from_file_location('rss_audit_parser','trendradar/crawler/rss/parser.py')
+          module=importlib.util.module_from_spec(spec)
+          sys.modules[spec.name]=module
+          spec.loader.exec_module(module)
+          RSSParser=module.RSSParser
           now = datetime.now(timezone.utc)
           def yt(c):
               return [f'https://www.youtube.com/feeds/videos.xml?channel_id={c}',f'https://rsshub.bestblogs.dev/youtube/channel/{c}',f'https://invidious.tiekoetter.com/feed/channel/{c}']
