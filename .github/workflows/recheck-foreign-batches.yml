@@ -1,0 +1,68 @@
+name: Recheck 23 production RSS endpoints (no notifications)
+on:
+  push:
+    branches: [audit/recheck-two-foreign-batches]
+    paths: ['.github/workflows/recheck-foreign-batches.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen --no-dev
+      - name: Check exact configured main and fallback URLs
+        run: |
+          uv run python - <<'PY'
+          import json, yaml, requests, feedparser
+          from datetime import datetime, timezone, timedelta
+          from concurrent.futures import ThreadPoolExecutor
+          from unittest.mock import patch
+          from trendradar.crawler.rss.fetcher import RSSFetcher, RSSFeedConfig
+          from trendradar.crawler.rss.parser import RSSParser
+          ids="creator-jack-clark creator-bycloud creator-milan-jovanovic creator-michael-kennedy creator-cole-medin creator-sam-witteveen creator-krish-naik media-ieee-spectrum media-ars-technica media-tldr-ai media-rundown-ai".split()
+          cfg=yaml.safe_load(open('config/config.yaml'))
+          fb=yaml.safe_load(open('config/rss_fallbacks.yaml'))
+          routing=yaml.safe_load(open('config/ntfy_agents.yaml'))
+          feeds={x['id']:x for x in cfg['rss']['feeds']}
+          now=datetime.now(timezone.utc)
+          def probe(job):
+              id,role,url=job
+              try:
+                  r=requests.get(url,timeout=(7,15),headers={'User-Agent':'TrendRadar/2.0 RSS Reader'})
+                  r.raise_for_status()
+                  items=RSSParser().parse(r.text,url)
+                  meta=feedparser.parse(r.content)
+                  if not items: raise ValueError('empty feed')
+                  dates=[]
+                  for x in items:
+                      try:
+                          d=datetime.fromisoformat(x.published_at.replace('Z','+00:00'))
+                          d=d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
+                          if d<=now+timedelta(hours=24): dates.append((d,x))
+                      except (ValueError,AttributeError): pass
+                  dates.sort(key=lambda v:v[0],reverse=True)
+                  recent=[v for v in dates if v[0]>=now-timedelta(days=90)]
+                  fresh=[v for v in dates if v[0]>=now-timedelta(days=3)]
+                  days=sorted(set(d.date() for d,x in recent))
+                  avg=round((days[-1]-days[0]).days/(len(days)-1),1) if len(days)>1 else None
+                  return dict(id=id,role=role,url=url,final=r.url,ok=True,title=meta.feed.get('title',''),count=len(items),recent90=len(recent),fresh3=len(fresh),avg_days=avg,latest=dates[0][0].isoformat() if dates else None,sample=dates[0][1].title if dates else None)
+              except Exception as e:
+                  return dict(id=id,role=role,url=url,ok=False,error=str(e)[:200])
+          jobs=[]
+          for id in ids:
+              f=feeds[id]
+              assert f.get('enabled',True) and f['name'].casefold() not in [x.casefold() for x in routing['domestic_rss_names']]
+              urls=[f['url']]+fb[id]
+              assert len(set(urls))>=2
+              jobs.extend((id,'main' if i==0 else 'backup'+str(i),u) for i,u in enumerate(urls))
+          assert len(jobs)==23
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              results=list(pool.map(probe,jobs))
+          for x in results: print('RECHECK '+json.dumps(x,ensure_ascii=False),flush=True)
+          print('SUMMARY '+json.dumps({'endpoints':len(results),'ok':sum(x['ok'] for x in results),'two_live':sum(sum(x['ok'] for x in results if x['id']==id)>=2 for id in ids)}),flush=True)
+          PY
+      - name: Existing failover regression tests
+        run: uv run python -m unittest discover -s tests -p 'test_rss_fallbacks.py' -v
