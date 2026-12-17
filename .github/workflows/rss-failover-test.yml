@@ -26,7 +26,8 @@ jobs:
         run: |
           uv run python - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
-          import requests, yaml
+          import requests, yaml, feedparser
+          from datetime import datetime, timezone, timedelta
           from trendradar.crawler.rss.parser import RSSParser
           feeds = yaml.safe_load(open("config/rss_fallbacks.yaml"))
           def probe(entry):
@@ -36,6 +37,19 @@ jobs:
                   r.raise_for_status()
                   entries = RSSParser().parse(r.text, url)
                   if entries:
+                      if name.startswith("audit-cn-"):
+                          dates = []
+                          for item in entries:
+                              try:
+                                  dt = datetime.fromisoformat(item.published_at)
+                                  dates.append(dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt)
+                              except (ValueError, TypeError):
+                                  pass
+                          now = datetime.now(timezone.utc)
+                          recent = sorted(set(x.date() for x in dates if now-timedelta(days=14) <= x <= now+timedelta(days=1)), reverse=True)
+                          latest = max(dates).isoformat() if dates else "unknown"
+                          title = feedparser.parse(r.content).feed.get("title", "")
+                          return f"KNOWLEDGE-AUDIT {name} {index} OK count={len(entries)} recent_days={len(recent)} latest={latest} feed={title!r} sample={entries[0].title!r} link={entries[0].url} {url}"
                       return f"FEED-PROBE {name} {index} OK {len(entries)} {url}"
                   return f"FEED-PROBE {name} {index} EMPTY {url}"
               except Exception as exc:
