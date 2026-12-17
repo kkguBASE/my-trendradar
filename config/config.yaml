@@ -275,6 +275,51 @@ rss:
       name: "Matt Shumer"
       url: https://somethingbig.ai/feed.xml
       enabled: true
+    # 2026-12-17：双入口实测通过的新增国外技术作者
+    - id: creator-franco-fernando
+      name: "Franco Fernando"
+      url: https://newsletter.francofernando.com/feed
+      enabled: true
+    - id: creator-luca-rossi
+      name: "Luca Rossi"
+      url: https://refactoring.fm/feed
+      enabled: true
+    - id: creator-bycloud
+      name: "bycloud"
+      url: https://www.youtube.com/feeds/videos.xml?channel_id=UCgfe2ooZD3VJPB6aJAnuQng
+      enabled: true
+    - id: creator-milan-jovanovic
+      name: "Milan Jovanović"
+      url: https://www.milanjovanovic.tech/rss.xml
+      enabled: true
+    - id: creator-michael-kennedy
+      name: "Michael Kennedy"
+      url: https://talkpython.fm/episodes/rss
+      enabled: true
+    - id: creator-cole-medin
+      name: "Cole Medin"
+      url: https://www.youtube.com/feeds/videos.xml?channel_id=UCMwVTLZIRRUyyVrkjDpn4pA
+      enabled: true
+    - id: creator-sam-witteveen
+      name: "Sam Witteveen"
+      url: https://www.youtube.com/feeds/videos.xml?channel_id=UC55ODQSvARtgSyc8ThfiepQ
+      enabled: true
+    - id: creator-ben-tossell
+      name: "Ben Tossell"
+      url: https://www.bensbites.com/feed
+      enabled: true
+    - id: creator-benjamin-marie
+      name: "Benjamin Marie"
+      url: https://rsshub.bestblogs.dev/substack/subscribe/kaitchup
+      enabled: true
+    - id: creator-krish-naik
+      name: "Krish Naik"
+      url: https://www.youtube.com/feeds/videos.xml?channel_id=UCNU_lfiiWBdtULKOw6X0Dig
+      enabled: true
+    - id: creator-avi-chawla
+      name: "Avi Chawla"
+      url: https://blog.dailydoseofds.com/feed
+      enabled: true
     # 国内知识媒体（正面连接暂为播客，硅星人为 Pro）
     - id: cn-zhiwei
       name: "知危"
@@ -542,6 +587,17 @@ display:
       - creator-gergely-orosz
       - creator-ethan-mollick
       - creator-matt-shumer
+      - creator-franco-fernando
+      - creator-luca-rossi
+      - creator-bycloud
+      - creator-milan-jovanovic
+      - creator-michael-kennedy
+      - creator-cole-medin
+      - creator-sam-witteveen
+      - creator-ben-tossell
+      - creator-benjamin-marie
+      - creator-krish-naik
+      - creator-avi-chawla
       - cn-zhiwei
       - cn-vista
       - cn-latepost
