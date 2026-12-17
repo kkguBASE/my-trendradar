@@ -382,6 +382,51 @@ rss:
       name: "知识分子"
       url: https://wechat2rss.bestblogs.dev/feed/e32f65752d69e5ddab37891db2849a93bde4447b.xml
       enabled: true
+    # 2026-12-17 国内综合知识频道：双源云端抓取通过，优先有发布日期的入口
+    - id: cn-science
+      name: "科学网"
+      url: http://www.sciencenet.cn/xml/news-0.aspx?news=0
+      enabled: true
+    - id: cn-geography
+      name: "中国国家地理"
+      url: https://plink.anyfeeder.com/weixin/dili360
+      enabled: true
+    - id: cn-dxy
+      name: "丁香医生"
+      url: https://plink.anyfeeder.com/weixin/DingXiangYiSheng
+      enabled: true
+    - id: cn-ky
+      name: "KnowYourself"
+      url: https://plink.anyfeeder.com/weixin/knowyourself2015
+      enabled: true
+    - id: cn-national-history
+      name: "国家人文历史"
+      url: https://plink.anyfeeder.com/weixin/gjrwls
+      enabled: true
+    - id: cn-bookreview
+      name: "新京报书评周刊"
+      url: https://plink.anyfeeder.com/weixin/ibookreview
+      enabled: true
+    - id: cn-iris
+      name: "虹膜"
+      url: https://plink.anyfeeder.com/weixin/IrisMagazine
+      enabled: true
+    - id: cn-dai
+      name: "饭统戴老板"
+      url: https://plink.anyfeeder.com/weixin/worldofboss
+      enabled: true
+    - id: cn-liurun
+      name: "刘润"
+      url: https://plink.anyfeeder.com/weixin/runliu-pub
+      enabled: true
+    - id: cn-yimagazine
+      name: "第一财经YiMagazine"
+      url: https://plink.anyfeeder.com/weixin/CBNweekly2008
+      enabled: true
+    - id: cn-eeo
+      name: "经济观察报"
+      url: https://feed.quanwenrss.com/feed/eeo-jingjiguanchabao.xml
+      enabled: true
     # 自定义源示例
     # - id: "custom-feed"
     #   name: "自定义源"
@@ -606,6 +651,17 @@ display:
       - cn-scientific
       - cn-guokr
       - cn-intellectual
+      - cn-science
+      - cn-geography
+      - cn-dxy
+      - cn-ky
+      - cn-national-history
+      - cn-bookreview
+      - cn-iris
+      - cn-dai
+      - cn-liurun
+      - cn-yimagazine
+      - cn-eeo
     max_items: 0 # 不截断上述 RSS 的新鲜条目
 
 # ===============================================================
