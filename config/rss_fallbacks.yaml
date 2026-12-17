@@ -137,12 +137,8 @@ creator-swyx:
   - https://www.swyx.io/rss.xml
 
 creator-jack-clark:
-  - https://jack-clark.net/feed/
-  - https://jack-clark.net/?feed=rss2
   - https://jack-clark.net/feed/atom/
 
-creator-andrew-ng:
-  - https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_the_batch.xml
 
 creator-alex-xu:
   - https://blog.bytebytego.com/feed?format=rss
@@ -207,10 +203,6 @@ cn-intellectual:
   - https://plink.anyfeeder.com/weixin/The-Intellectual
 
 # 2026-12-17 云端审计：已确认可解析、有近期内容；镜像入口不代表独立上游。
-creator-franco-fernando:
-  - https://rsshub.bestblogs.dev/substack/subscribe/francofernando
-creator-luca-rossi:
-  - https://rsshub.bestblogs.dev/substack/subscribe/refactoring
 creator-bycloud:
   - https://invidious.tiekoetter.com/feed/channel/UCgfe2ooZD3VJPB6aJAnuQng
 creator-milan-jovanovic:
@@ -222,11 +214,15 @@ creator-cole-medin:
   - https://invidious.tiekoetter.com/feed/channel/UCMwVTLZIRRUyyVrkjDpn4pA
 creator-sam-witteveen:
   - https://invidious.tiekoetter.com/feed/channel/UC55ODQSvARtgSyc8ThfiepQ
-creator-ben-tossell:
-  - https://rsshub.bestblogs.dev/substack/subscribe/bensbites
-creator-benjamin-marie:
-  - https://teapawt.org/bnjmn_marie/rss
 creator-krish-naik:
   - https://invidious.tiekoetter.com/feed/channel/UCNU_lfiiWBdtULKOw6X0Dig
-creator-avi-chawla:
-  - https://www.dailydoseofds.com/rss/
+
+# 免费正文媒体：主源与备用源均已实测，部分入口共享同一上游。
+media-ieee-spectrum:
+  - https://spectrum.ieee.org/customfeeds/feed/all-topics/rss
+media-ars-technica:
+  - https://arstechnica.com/feed/
+media-tldr-ai:
+  - https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/tldr-ai.xml
+media-rundown-ai:
+  - https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml
