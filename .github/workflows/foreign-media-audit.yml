@@ -1,0 +1,57 @@
+name: Audit requested foreign publications (no notifications)
+on:
+  push:
+    branches: [feature/foreign-media-audit-20261217]
+    paths: ['.github/workflows/foreign-media-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install requests feedparser
+      - name: Live fetch, parse, identity and freshness
+        run: |
+          python - <<'PY'
+          import json, sys, importlib.util
+          from datetime import datetime, timezone, timedelta
+          from concurrent.futures import ThreadPoolExecutor
+          import requests, feedparser
+          spec=importlib.util.spec_from_file_location('audit_parser','trendradar/crawler/rss/parser.py')
+          module=importlib.util.module_from_spec(spec)
+          sys.modules[spec.name]=module
+          spec.loader.exec_module(module)
+          now=datetime.now(timezone.utc)
+          sources={"mit-tech-review":["https://www.technologyreview.com/feed/","https://www.technologyreview.com/topic/artificial-intelligence/feed/","https://www.technologyreview.com/topic/computing/feed/","https://rsshub.bestblogs.dev/technologyreview","https://www.technologyreview.com/feed/atom/"],"ieee-spectrum":["https://spectrum.ieee.org/feeds/feed.rss","https://spectrum.ieee.org/customfeeds/feed/all-topics/rss","https://spectrum.ieee.org/feed","https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss","https://spectrum.ieee.org/feeds/topic/computing.rss"],"the-gradient":["https://thegradient.pub/rss/","https://thegradient.pub/feed/","https://www.thegradient.pub/rss/","https://www.youtube.com/feeds/videos.xml?channel_id=UCsRy8FnMGxtQl0y-iY7nTIg"],"ars-technica":["https://feeds.arstechnica.com/arstechnica/index/","https://arstechnica.com/feed/","https://arstechnica.com/ai/feed/","https://arstechnica.com/information-technology/feed/","https://feeds.arstechnica.com/arstechnica/technology-lab"],"creator-jack-clark":["https://importai.net/feed","https://importai.substack.com/feed","https://rsshub.bestblogs.dev/substack/subscribe/importai","https://jack-clark.net/feed/","https://jack-clark.net/?feed=rss2","https://jack-clark.net/feed/atom/"],"creator-andrew-ng":["https://rsshub.bestblogs.dev/deeplearning/the-batch","https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_the_batch.xml","https://rsshub.app/deeplearning/the-batch","https://rsshub.rssforever.com/deeplearning/the-batch","https://www.deeplearning.ai/the-batch/feed/"],"tldr-ai":["https://tldr.tech/api/rss/ai","https://tldr.tech/rss/ai","https://tldr.tech/ai/rss","https://rsshub.bestblogs.dev/tldr/ai","https://rsshub.rssforever.com/tldr/ai","https://rsshub.app/tldr/ai","https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_tldr_ai.xml"],"rundown-ai":["https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml","https://www.therundown.ai/feed","https://www.therundown.ai/rss","https://rsshub.bestblogs.dev/beehiiv/therundown","https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_the_rundown_ai.xml"]}
+          def probe(job):
+              who,url=job
+              try:
+                  r=requests.get(url,timeout=(5,12),headers={'User-Agent':'TrendRadar/2.0 RSS Reader'})
+                  r.raise_for_status()
+                  items=module.RSSParser().parse(r.text,url)
+                  meta=feedparser.parse(r.content)
+                  if not items: raise ValueError('empty feed')
+                  dated=[]
+                  for x in items:
+                      if not x.published_at or not x.url: continue
+                      try:
+                          d=datetime.fromisoformat(x.published_at.replace('Z','+00:00'))
+                          d=d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
+                      except ValueError: continue
+                      if d<=now+timedelta(hours=24): dated.append((d,x))
+                  dated.sort(key=lambda v:v[0],reverse=True)
+                  recent=[v for v in dated if v[0]>=now-timedelta(days=90)]
+                  dates=sorted(set(d.date() for d,x in recent))
+                  avg=round((dates[-1]-dates[0]).days/(len(dates)-1),1) if len(dates)>1 else None
+                  return dict(who=who,url=url,final=r.url,status='OK',title=meta.feed.get('title',''),count=len(items),recent=len(recent),avg_days=avg,latest=dated[0][0].date().isoformat() if dated else None,examples=[[d.date().isoformat(),x.title[:140],x.url] for d,x in dated[:3]])
+              except Exception as e:
+                  return dict(who=who,url=url,status='FAIL',error=str(e)[:180])
+          with ThreadPoolExecutor(max_workers=12) as pool:
+              for result in pool.map(probe,[(w,u) for w,urls in sources.items() for u in urls]):
+                  print('MEDIA-AUDIT '+json.dumps(result,ensure_ascii=False),flush=True)
+          PY
