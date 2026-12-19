@@ -1,5 +1,6 @@
 """Route ntfy reports to two independently pausable agents."""
 import os
+from collections import defaultdict
 import time
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -203,6 +204,32 @@ def warn_deferred(state, until):
     count = sum(len(c["items"]) for c in state["channels"].values())
     print(f"::warning title=ntfy delivery deferred::HTTP 429 rate limit; {count} queued articles retained; retry no earlier than UTC {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(until))}")
 
+def hourly_digest(entries, limit=3800):
+    """One bounded message per channel, retaining overflow for later runs."""
+    grouped = defaultdict(list)
+    for key, item in entries.items():
+        grouped[item['source']].append((key, item))
+    body, keys = '', []
+    for source, items in grouped.items():
+        header = '**' + ' '.join(source.split()).replace('*', '')[:120] + '**\n'
+        started = False
+        for key, item in items:
+            title = item['title'].replace('[', '（').replace(']', '）')
+            url = item['url']
+            prefix = '' if started else ('\n' if body else '') + header
+            line = '- ' + title + '\n<' + url + '>\n'
+            while len((header + line).encode()) > limit and title:
+                title = title[:max(0, len(title)-max(1, len(title)//4))]
+                line = '- ' + title + '\n<' + url + '>\n'
+            if len((header + line).encode()) > limit:
+                continue
+            if len((body + prefix + line).encode()) > limit:
+                continue
+            body += prefix + line
+            keys.append(key)
+            started = True
+    return body, keys
+
 def flush():
     if not legacy.enabled():
         return
@@ -224,7 +251,6 @@ def flush():
         state.pop("ntfy_retry_not_before")
         legacy.save(state)
     failures = []
-    rate_limited = False
     for agent in AGENTS:
         channel = state["channels"][agent]
         topic, token = endpoints[agent]
@@ -239,34 +265,35 @@ def flush():
         headers = {"Content-Type": "application/json"}
         if token:
             headers["Authorization"] = "Bearer " + token
-        for label, body, keys in legacy.batches(channel["items"]):
-            body = body.replace(" · 暂停期间资讯汇总**", " · 新增资讯汇总**", 1)
-            try:
-                response = requests.post(server + "/", json={"topic": topic,
-                    "title": label + " · 资讯汇总", "message": body, "markdown": True},
-                    headers=headers, timeout=30)
-            except requests.RequestException:
-                print(agent, "digest network failure; queue retained")
-                break
-            if response.status_code == 429:
-                until = int(time.time()) + retry_delay(response) + 1
-                state["ntfy_retry_not_before"] = until
-                legacy.save(state)
-                warn_deferred(state, until)
-                rate_limited = True
-                break
-            if response.status_code != 200:
-                print(agent, "digest HTTP", response.status_code, "; queue retained")
-                break
-            print(f"[NTFY-AUDIT] {agent} sent source={label} articles={len(keys)} HTTP=200")
-            for key in keys:
-                channel["items"].pop(key, None)
-            legacy.save(state)
-            time.sleep(5)
-        if rate_limited:
-            break
-        if channel["items"]:
+        label = "国外信息员" if agent == "foreign" else "国内信息员"
+        body, keys = hourly_digest(channel["items"])
+        if not keys:
+            print(agent, "no deliverable entries; oversized links retained")
+            continue
+        try:
+            response = requests.post(server + "/", json={"topic": topic,
+                "title": label + " · 资讯汇总", "message": body, "markdown": True},
+                headers=headers, timeout=30)
+        except requests.RequestException:
+            print(agent, "digest network failure; queue retained")
             failures.append(agent)
+            continue
+        if response.status_code == 429:
+            until = int(time.time()) + retry_delay(response) + 1
+            state["ntfy_retry_not_before"] = until
+            legacy.save(state)
+            warn_deferred(state, until)
+            break
+        if response.status_code != 200:
+            print(agent, "digest HTTP", response.status_code, "; queue retained")
+            failures.append(agent)
+            continue
+        print(f"[NTFY-AUDIT] {agent} sent articles={len(keys)} HTTP=200")
+        for key in keys:
+            channel["items"].pop(key, None)
+        legacy.save(state)
+        print(agent, "remaining queued:", len(channel["items"]))
+        time.sleep(5)
     if failures:
         raise RuntimeError("Remaining ntfy digest entries in: " + ", ".join(failures))
 
