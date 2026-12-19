@@ -76,8 +76,10 @@ class DualAgentsTest(unittest.TestCase):
             post.reset_mock()
             dual.control("resume", "domestic")
             dual.flush()
-            self.assertEqual(post.call_count, 2)
+            self.assertEqual(post.call_count, 1)
             self.assertTrue(all(c.kwargs["json"]["topic"] == "domestic-test" for c in post.call_args_list))
+            self.assertIn("**微博**", post.call_args.kwargs["json"]["message"])
+            self.assertIn("**百度**", post.call_args.kwargs["json"]["message"])
             self.assertEqual(dual.load()["channels"]["domestic"]["items"], {})
 
     def test_foreign_grouped_utf8(self):
@@ -86,11 +88,22 @@ class DualAgentsTest(unittest.TestCase):
         self.sender.assert_not_called()
         dual.control("resume", "foreign")
         with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
-            dual.flush()
-            self.assertGreater(post.call_count, 1)
-            bodies = [c.kwargs["json"]["message"] for c in post.call_args_list if c.kwargs["json"]["topic"] == "foreign-test"]
-            self.assertTrue(all(len(b.encode("utf-8")) <= 3800 for b in bodies))
-            self.assertEqual(sum(b.count("https://example.test/") for b in bodies), 30)
+            delivered = set()
+            for _ in range(30):
+                post.reset_mock()
+                dual.flush()
+                bodies = [c.kwargs["json"]["message"] for c in post.call_args_list if c.kwargs["json"]["topic"] == "foreign-test"]
+                self.assertLessEqual(len(bodies), 1)
+                for b in bodies:
+                    self.assertLessEqual(len(b.encode("utf-8")), 3800)
+                    links = {line for line in b.splitlines() if line.startswith("<https://example.test/")}
+                    self.assertFalse(delivered & links)
+                    delivered.update(links)
+                pending = dual.load()["channels"]["foreign"]["items"]
+                self.assertEqual(len(delivered) + len(pending), 30)
+                if not pending:
+                    break
+            self.assertEqual(len(delivered), 30)
 
     def test_failure_keeps_queue_and_does_not_block_other_agent(self):
         dual.control("pause", "both")
@@ -111,7 +124,7 @@ class DualAgentsTest(unittest.TestCase):
             self.assertEqual(post.call_count, 2)
         saved = dual.load()
         self.assertEqual(saved["ntfy_retry_not_before"], 1121)
-        self.assertEqual(len(saved["channels"]["foreign"]["items"]), 1)
+        self.assertEqual(len(saved["channels"]["foreign"]["items"]), 0)
         self.assertEqual(len(saved["channels"]["domestic"]["items"]), 1)
         with patch.object(dual.time, "time", return_value=1100), patch.object(dual.requests, "post") as post:
             dual.initialize()
@@ -119,8 +132,11 @@ class DualAgentsTest(unittest.TestCase):
             post.assert_not_called()
         with patch.object(dual.time, "time", return_value=1122), patch.object(dual.time, "sleep"), patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post:
             dual.flush()
-            self.assertEqual(post.call_count, 2)
-            self.assertTrue(all("https://example.test/2" not in c.kwargs["json"]["message"] for c in post.call_args_list))
+            post.assert_called_once()
+            self.assertEqual(post.call_args.kwargs["json"]["topic"], "domestic-test")
+            self.assertIn("https://example.test/1", post.call_args.kwargs["json"]["message"])
+            self.assertNotIn("https://example.test/2", post.call_args.kwargs["json"]["message"])
+            self.assertNotIn("https://example.test/3", post.call_args.kwargs["json"]["message"])
         saved = dual.load()
         self.assertNotIn("ntfy_retry_not_before", saved)
         self.assertTrue(all(not c["items"] for c in saved["channels"].values()))
@@ -169,7 +185,11 @@ class DualAgentsTest(unittest.TestCase):
         with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
             self.dispatch(rss=[item("OpenAI", 1), item("OpenAI", 2), item("Qwen", 3)])
             dual.flush()
-            self.assertEqual(post.call_count, 2)
+            post.assert_called_once()
+            body = post.call_args.kwargs["json"]["message"]
+            self.assertIn("**OpenAI**", body)
+            self.assertIn("**Qwen**", body)
+            self.assertEqual(body.count("https://example.test/"), 3)
             post.reset_mock()
             self.dispatch(rss=[item("OpenAI", 1), item("Qwen", 3)])
             dual.flush()
@@ -202,23 +222,25 @@ class DualAgentsTest(unittest.TestCase):
             self.assertNotIn("https://example.test/2", message)
             self.sender.assert_not_called()
 
-    def test_domestic_preserves_existing_seen_and_retries_only_failed_group(self):
+    def test_domestic_preserves_existing_seen_and_retries_failed_digest(self):
         old = item("微博", 1)
         state = dual.load()
         known = dual.legacy.collect({"stats": group(old)}, [], [], {}, [], [])
         state["channels"]["domestic"]["seen"].update({k: int(dual.time.time()) for k in known})
         dual.legacy.save(state)
         self.dispatch(hot=[old, item("微博", 2), item("知乎", 3)])
-        with patch.object(dual.requests, "post", side_effect=[Mock(status_code=200), Mock(status_code=503)]), patch.object(dual.time, "sleep"):
+        with patch.object(dual.requests, "post", return_value=Mock(status_code=503)), patch.object(dual.time, "sleep"):
             with self.assertRaises(RuntimeError):
                 dual.flush()
+        self.assertEqual(len(dual.load()["channels"]["domestic"]["items"]), 2)
         self.dispatch(hot=[old, item("微博", 2), item("知乎", 3)])
         with patch.object(dual.requests, "post", return_value=Mock(status_code=200)) as post, patch.object(dual.time, "sleep"):
             dual.flush()
             post.assert_called_once()
             self.assertIn("https://example.test/3", post.call_args.kwargs["json"]["message"])
             self.assertNotIn("https://example.test/1", post.call_args.kwargs["json"]["message"])
-            self.assertNotIn("https://example.test/2", post.call_args.kwargs["json"]["message"])
+            self.assertIn("https://example.test/2", post.call_args.kwargs["json"]["message"])
+            self.assertFalse(dual.load()["channels"]["domestic"]["items"])
 
     def test_standalone_unfiltered_news_and_duplicate_url(self):
         one = item("机器之心", 1)
